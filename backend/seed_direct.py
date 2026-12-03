@@ -1,218 +1,133 @@
-import sqlite3
 import random
-import hashlib
-from datetime import datetime
+from app import app, db
+from models import User, Property
 
 LOCATIONS = ['Mukuyu', 'Town', 'Pioneer', 'Catholic Area', 'Hill Top', 'Francfort', 'Prisons']
 PROPERTY_TYPES = ['Apartment', 'House', 'Studio', 'Bed-sitter']
 
-def hash_password(password):
-    return hashlib.sha256(password.encode()).hexdigest()
-
 def seed_database():
-    db_path = 'propertyconnect_seed.db'
-    
-    # Remove existing database
-    import os
-    if os.path.exists(db_path):
-        os.remove(db_path)
-    
-    # Connect to database
-    conn = sqlite3.connect(db_path)
-    cursor = conn.cursor()
-    
-    # Create tables
-    cursor.execute('''
-        CREATE TABLE users (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            email TEXT UNIQUE NOT NULL,
-            password_hash TEXT NOT NULL,
-            full_name TEXT NOT NULL,
-            phone_number TEXT NOT NULL,
-            user_type TEXT NOT NULL,
-            is_verified BOOLEAN DEFAULT 0,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        )
-    ''')
-    
-    cursor.execute('''
-        CREATE TABLE properties (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            landlord_id INTEGER NOT NULL,
-            title TEXT NOT NULL,
-            description TEXT NOT NULL,
-            property_type TEXT NOT NULL,
-            location TEXT NOT NULL,
-            address TEXT NOT NULL,
-            monthly_rent INTEGER NOT NULL,
-            deposit INTEGER NOT NULL,
-            bedrooms INTEGER NOT NULL,
-            bathrooms INTEGER NOT NULL,
-            is_vacant BOOLEAN DEFAULT 1,
-            is_active BOOLEAN DEFAULT 1,
-            images TEXT DEFAULT '[]',
-            amenities TEXT DEFAULT '[]',
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (landlord_id) REFERENCES users (id)
-        )
-    ''')
-    
-    cursor.execute('''
-        CREATE TABLE viewing_requests (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            property_id INTEGER NOT NULL,
-            tenant_id INTEGER NOT NULL,
-            landlord_id INTEGER NOT NULL,
-            preferred_date DATE NOT NULL,
-            preferred_time TEXT NOT NULL,
-            message TEXT,
-            status TEXT DEFAULT 'pending',
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (property_id) REFERENCES properties (id),
-            FOREIGN KEY (tenant_id) REFERENCES users (id),
-            FOREIGN KEY (landlord_id) REFERENCES users (id)
-        )
-    ''')
-    
-    cursor.execute('''
-        CREATE TABLE messages (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            property_id INTEGER,
-            sender_id INTEGER NOT NULL,
-            receiver_id INTEGER NOT NULL,
-            content TEXT NOT NULL,
-            is_read BOOLEAN DEFAULT 0,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (property_id) REFERENCES properties (id),
-            FOREIGN KEY (sender_id) REFERENCES users (id),
-            FOREIGN KEY (receiver_id) REFERENCES users (id)
-        )
-    ''')
-    
-    cursor.execute('''
-        CREATE TABLE saved_properties (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            tenant_id INTEGER NOT NULL,
-            property_id INTEGER NOT NULL,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (tenant_id) REFERENCES users (id),
-            FOREIGN KEY (property_id) REFERENCES properties (id),
-            UNIQUE(tenant_id, property_id)
-        )
-    ''')
-    
-    conn.commit()
-    
-    # Create landlord
-    cursor.execute('''
-        INSERT INTO users (email, password_hash, full_name, phone_number, user_type, is_verified)
-        VALUES (?, ?, ?, ?, ?, ?)
-    ''', ('landlord@example.com', hash_password('password123'), 'John Landlord', '+254712345678', 'landlord', 1))
-    landlord_id = cursor.lastrowid
-    print("Created landlord user: landlord@example.com / password123")
-    
-    # Generate properties
-    properties_to_create = []
-    
-    for location in LOCATIONS:
-        num_properties = random.randint(3, 4)
-        for i in range(num_properties):
-            property_type = random.choice(PROPERTY_TYPES)
-            bedrooms = random.randint(1, 4)
-            bathrooms = random.randint(1, 3)
-            
-            base_price = {
-                'Studio': 8000,
-                'Bed-sitter': 10000,
-                'Apartment': 15000,
-                'House': 25000
-            }[property_type]
-            
-            monthly_rent = base_price + (bedrooms * 5000) + random.randint(-2000, 5000)
-            deposit = monthly_rent
-            
-            titles = [
-                f"Modern {property_type} in {location}",
-                f"Spacious {bedrooms} Bedroom {property_type}",
-                f"{property_type} Near {location} Center",
-                f"Beautiful {property_type} with Great Views",
-                f"Cozy {property_type} in Quiet Area",
-                f"Newly Renovated {property_type}"
-            ]
-            
-            descriptions = [
-                f"This beautiful {bedrooms} bedroom {property_type} is located in the heart of {location}. "
-                f"Features include {bathrooms} bathrooms, modern kitchen, and ample parking. "
-                f"Perfect for families or professionals looking for a comfortable home.",
+    with app.app_context():
+        # Create tables (don't drop to avoid lock issues)
+        db.create_all()
+        
+        # Create multiple landlords
+        landlords = [
+            User(email='landlord1@example.com', full_name='John Landlord', phone_number='+254712345678', user_type='landlord', is_verified=True),
+            User(email='landlord2@example.com', full_name='Mary Landlord', phone_number='+254712345679', user_type='landlord', is_verified=True),
+            User(email='landlord3@example.com', full_name='Peter Landlord', phone_number='+254712345680', user_type='landlord', is_verified=True),
+        ]
+        
+        for landlord in landlords:
+            landlord.set_password('password123')
+            db.session.add(landlord)
+        db.session.commit()
+        
+        landlord_ids = [l.id for l in landlords]
+        for landlord in landlords:
+            print(f"Created landlord: {landlord.email} / password123")
+        
+        # Create multiple tenants
+        tenants = [
+            User(email='tenant1@example.com', full_name='Alice Tenant', phone_number='+254723456789', user_type='tenant', is_verified=True),
+            User(email='tenant2@example.com', full_name='Bob Tenant', phone_number='+254723456790', user_type='tenant', is_verified=True),
+            User(email='tenant3@example.com', full_name='Carol Tenant', phone_number='+254723456791', user_type='tenant', is_verified=True),
+            User(email='tenant4@example.com', full_name='David Tenant', phone_number='+254723456792', user_type='tenant', is_verified=True),
+            User(email='tenant5@example.com', full_name='Eve Tenant', phone_number='+254723456793', user_type='tenant', is_verified=True),
+        ]
+        
+        for tenant in tenants:
+            tenant.set_password('password123')
+            db.session.add(tenant)
+        db.session.commit()
+        
+        for tenant in tenants:
+            print(f"Created tenant: {tenant.email} / password123")
+        
+        # Generate properties
+        properties_to_create = []
+        
+        for location in LOCATIONS:
+            num_properties = random.randint(3, 4)
+            for i in range(num_properties):
+                landlord_id = random.choice(landlord_ids)
+                property_type = random.choice(PROPERTY_TYPES)
+                bedrooms = random.randint(1, 4)
+                bathrooms = random.randint(1, 3)
                 
-                f"Spacious {property_type} offering {bedrooms} bedrooms and {bathrooms} bathrooms. "
-                f"Located in a prime area of {location} with easy access to amenities. "
-                f"The property features modern fittings and is in excellent condition.",
+                base_price = {
+                    'Studio': 8000,
+                    'Bed-sitter': 10000,
+                    'Apartment': 15000,
+                    'House': 25000
+                }[property_type]
                 
-                f"Well-maintained {property_type} in {location}. This {bedrooms} bedroom unit comes with "
-                f"{bathrooms} bathrooms, a functional kitchen, and reliable water and electricity supply. "
-                f"Secure neighborhood with 24-hour security available."
-            ]
-            
-            amenities_list = [
-                '["Water", "Electricity", "Parking"]',
-                '["Water", "Electricity", "Parking", "Security"]',
-                '["Water", "Electricity", "Parking", "Security", "Balcony"]',
-                '["Water", "Electricity", "Parking", "Security", "Balcony", "Built-in Wardrobes"]',
-                '["Water", "Electricity", "Parking", "Security", "Balcony", "Built-in Wardrobes", "Modern Kitchen"]'
-            ]
-            
-            streets = ['Main St', 'Muringa Rd', 'Kenyatta Ave', 'Makuyu Rd', 'Muranga Rd']
-            
-            property_data = (
-                landlord_id,
-                random.choice(titles),
-                random.choice(descriptions),
-                property_type,
-                location,
-                f"{random.randint(1, 100)} {random.choice(streets)}, {location}",
-                monthly_rent,
-                deposit,
-                bedrooms,
-                bathrooms,
-                random.choice([1, 1, 1, 0]),  # 75% vacant
-                1,  # active
-                '[]',  # images
-                random.choice(amenities_list)
-            )
-            
-            properties_to_create.append(property_data)
-    
-    # Insert properties
-    cursor.executemany('''
-        INSERT INTO properties (landlord_id, title, description, property_type, location, address, 
-                               monthly_rent, deposit, bedrooms, bathrooms, is_vacant, is_active, images, amenities)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    ''', properties_to_create)
-    
-    conn.commit()
-    
-    # Print summary
-    print(f"\nCreated {len(properties_to_create)} properties:")
-    for location in LOCATIONS:
-        cursor.execute('SELECT COUNT(*) FROM properties WHERE location = ? AND landlord_id = ?', (location, landlord_id))
-        count = cursor.fetchone()[0]
-        print(f"  {location}: {count} properties")
-    
-    cursor.execute('SELECT COUNT(*) FROM properties')
-    total = cursor.fetchone()[0]
-    cursor.execute('SELECT COUNT(*) FROM properties WHERE is_vacant = 1')
-    vacant = cursor.fetchone()[0]
-    cursor.execute('SELECT COUNT(*) FROM properties WHERE is_vacant = 0')
-    occupied = cursor.fetchone()[0]
-    
-    print(f"\nTotal properties in database: {total}")
-    print(f"Vacant properties: {vacant}")
-    print(f"Occupied properties: {occupied}")
-    
-    conn.close()
+                monthly_rent = base_price + (bedrooms * 5000) + random.randint(-2000, 5000)
+                deposit = monthly_rent
+                
+                titles = [
+                    f"Modern {property_type} in {location}",
+                    f"Spacious {bedrooms} Bedroom {property_type}",
+                    f"{property_type} Near {location} Center",
+                    f"Beautiful {property_type} with Great Views",
+                    f"Cozy {property_type} in Quiet Area",
+                    f"Newly Renovated {property_type}"
+                ]
+                
+                descriptions = [
+                    f"This beautiful {bedrooms} bedroom {property_type} is located in the heart of {location}. "
+                    f"Features include {bathrooms} bathrooms, modern kitchen, and ample parking. "
+                    f"Perfect for families or professionals looking for a comfortable home.",
+                    
+                    f"Spacious {property_type} offering {bedrooms} bedrooms and {bathrooms} bathrooms. "
+                    f"Located in a prime area of {location} with easy access to amenities. "
+                    f"The property features modern fittings and is in excellent condition.",
+                    
+                    f"Well-maintained {property_type} in {location}. This {bedrooms} bedroom unit comes with "
+                    f"{bathrooms} bathrooms, a functional kitchen, and reliable water and electricity supply. "
+                    f"Secure neighborhood with 24-hour security available."
+                ]
+                
+                amenities_list = [
+                    ["Water", "Electricity", "Parking"],
+                    ["Water", "Electricity", "Parking", "Security"],
+                    ["Water", "Electricity", "Parking", "Security", "Balcony"],
+                    ["Water", "Electricity", "Parking", "Security", "Balcony", "Built-in Wardrobes"],
+                    ["Water", "Electricity", "Parking", "Security", "Balcony", "Built-in Wardrobes", "Modern Kitchen"]
+                ]
+                
+                streets = ['Main St', 'Muringa Rd', 'Kenyatta Ave', 'Makuyu Rd', 'Muranga Rd']
+                
+                property_obj = Property(
+                    landlord_id=landlord_id,
+                    title=random.choice(titles),
+                    description=random.choice(descriptions),
+                    property_type=property_type,
+                    location=location,
+                    address=f"{random.randint(1, 100)} {random.choice(streets)}, {location}",
+                    monthly_rent=monthly_rent,
+                    deposit=deposit,
+                    bedrooms=bedrooms,
+                    bathrooms=bathrooms,
+                    is_vacant=random.choice([True, True, True, False]),
+                    is_active=True,
+                    images=[],
+                    amenities=random.choice(amenities_list)
+                )
+                
+                properties_to_create.append(property_obj)
+        
+        db.session.add_all(properties_to_create)
+        db.session.commit()
+        
+        # Print summary
+        print(f"\nCreated {len(properties_to_create)} properties:")
+        for location in LOCATIONS:
+            count = Property.query.filter_by(location=location).count()
+            print(f"  {location}: {count} properties")
+        
+        print(f"\nTotal properties in database: {Property.query.count()}")
+        print(f"Vacant properties: {Property.query.filter_by(is_vacant=True).count()}")
+        print(f"Occupied properties: {Property.query.filter_by(is_vacant=False).count()}")
 
 if __name__ == '__main__':
     seed_database()

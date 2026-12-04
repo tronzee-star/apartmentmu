@@ -1,6 +1,6 @@
 from flask import Blueprint, request, jsonify
-from flask_jwt_extended import jwt_required, get_jwt_identity
-from extensions import db
+from flask_jwt_extended import jwt_required
+from extensions import db, get_current_user_id
 from models import Message, User, Property
 
 message_bp = Blueprint('messages', __name__)
@@ -8,7 +8,7 @@ message_bp = Blueprint('messages', __name__)
 @message_bp.route('', methods=['POST'])
 @jwt_required()
 def create_message():
-    user_id = get_jwt_identity()
+    user_id = get_current_user_id()
     data = request.get_json()
     
     # Validate required fields
@@ -43,7 +43,7 @@ def create_message():
 @message_bp.route('/conversations', methods=['GET'])
 @jwt_required()
 def get_conversations():
-    user_id = get_jwt_identity()
+    user_id = get_current_user_id()
     
     # Get all unique conversations for the user
     sent_messages = Message.query.filter_by(sender_id=user_id).all()
@@ -98,7 +98,7 @@ def get_conversations():
 @message_bp.route('/<int:user_id>', methods=['GET'])
 @jwt_required()
 def get_messages_with_user(user_id):
-    current_user_id = get_jwt_identity()
+    current_user_id = get_current_user_id()
     property_id = request.args.get('property_id', type=int)
     
     # Get messages between current user and specified user
@@ -127,7 +127,7 @@ def get_messages_with_user(user_id):
 @message_bp.route('/<int:message_id>/read', methods=['PUT'])
 @jwt_required()
 def mark_message_as_read(message_id):
-    user_id = get_jwt_identity()
+    user_id = get_current_user_id()
     message = Message.query.get_or_404(message_id)
     
     if message.receiver_id != user_id:
@@ -141,7 +141,7 @@ def mark_message_as_read(message_id):
 @message_bp.route('/unread-count', methods=['GET'])
 @jwt_required()
 def get_unread_count():
-    user_id = get_jwt_identity()
+    user_id = get_current_user_id()
     
     unread_count = Message.query.filter_by(receiver_id=user_id, is_read=False).count()
     

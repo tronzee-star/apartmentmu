@@ -1,6 +1,6 @@
 from flask import Blueprint, request, jsonify
-from flask_jwt_extended import jwt_required, get_jwt_identity
-from extensions import db
+from flask_jwt_extended import jwt_required
+from extensions import db, get_current_user_id
 from models import ViewingRequest, Property, User
 from datetime import datetime
 
@@ -9,7 +9,7 @@ viewing_bp = Blueprint('viewing_requests', __name__)
 @viewing_bp.route('', methods=['POST'])
 @jwt_required()
 def create_viewing_request():
-    user_id = get_jwt_identity()
+    user_id = get_current_user_id()
     user = User.query.get(user_id)
     
     if user.user_type != 'tenant':
@@ -57,7 +57,7 @@ def create_viewing_request():
 @viewing_bp.route('/<int:request_id>', methods=['PUT'])
 @jwt_required()
 def update_viewing_request(request_id):
-    user_id = get_jwt_identity()
+    user_id = get_current_user_id()
     user = User.query.get(user_id)
     viewing_request = ViewingRequest.query.get_or_404(request_id)
     
@@ -84,7 +84,7 @@ def update_viewing_request(request_id):
 @viewing_bp.route('/tenant', methods=['GET'])
 @jwt_required()
 def get_tenant_viewing_requests():
-    user_id = get_jwt_identity()
+    user_id = get_current_user_id()
     user = User.query.get(user_id)
     
     if user.user_type != 'tenant':
@@ -100,7 +100,7 @@ def get_tenant_viewing_requests():
 @viewing_bp.route('/landlord', methods=['GET'])
 @jwt_required()
 def get_landlord_viewing_requests():
-    user_id = get_jwt_identity()
+    user_id = get_current_user_id()
     user = User.query.get(user_id)
     
     if user.user_type != 'landlord':
@@ -116,7 +116,7 @@ def get_landlord_viewing_requests():
 @viewing_bp.route('/<int:request_id>', methods=['DELETE'])
 @jwt_required()
 def delete_viewing_request(request_id):
-    user_id = get_jwt_identity()
+    user_id = get_current_user_id()
     viewing_request = ViewingRequest.query.get_or_404(request_id)
     
     # Only tenant who created the request can delete it

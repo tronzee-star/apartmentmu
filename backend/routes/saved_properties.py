@@ -1,6 +1,6 @@
 from flask import Blueprint, request, jsonify
-from flask_jwt_extended import jwt_required, get_jwt_identity
-from extensions import db
+from flask_jwt_extended import jwt_required
+from extensions import db, get_current_user_id
 from models import SavedProperty, Property, User
 
 saved_bp = Blueprint('saved_properties', __name__)
@@ -8,7 +8,7 @@ saved_bp = Blueprint('saved_properties', __name__)
 @saved_bp.route('', methods=['POST'])
 @jwt_required()
 def save_property():
-    user_id = get_jwt_identity()
+    user_id = get_current_user_id()
     user = User.query.get(user_id)
     
     if user.user_type != 'tenant':
@@ -44,7 +44,7 @@ def save_property():
 @saved_bp.route('/<int:property_id>', methods=['DELETE'])
 @jwt_required()
 def unsave_property(property_id):
-    user_id = get_jwt_identity()
+    user_id = get_current_user_id()
     
     saved_property = SavedProperty.query.filter_by(tenant_id=user_id, property_id=property_id).first()
     
@@ -59,7 +59,7 @@ def unsave_property(property_id):
 @saved_bp.route('', methods=['GET'])
 @jwt_required()
 def get_saved_properties():
-    user_id = get_jwt_identity()
+    user_id = get_current_user_id()
     user = User.query.get(user_id)
     
     if user.user_type != 'tenant':
@@ -82,7 +82,7 @@ def get_saved_properties():
 @saved_bp.route('/<int:property_id>/check', methods=['GET'])
 @jwt_required()
 def check_if_saved(property_id):
-    user_id = get_jwt_identity()
+    user_id = get_current_user_id()
     
     saved_property = SavedProperty.query.filter_by(tenant_id=user_id, property_id=property_id).first()
     

@@ -1,6 +1,6 @@
 from flask import Blueprint, request, jsonify
-from flask_jwt_extended import jwt_required, get_jwt_identity
-from extensions import db
+from flask_jwt_extended import jwt_required
+from extensions import db, get_current_user_id
 from models import User, Property
 
 admin_bp = Blueprint('admin', __name__)
@@ -13,7 +13,7 @@ def is_admin(user_id):
 @admin_bp.route('/users', methods=['GET'])
 @jwt_required()
 def get_all_users():
-    user_id = get_jwt_identity()
+    user_id = get_current_user_id()
     
     if not is_admin(user_id):
         return jsonify({'error': 'Admin access required'}), 403
@@ -41,7 +41,7 @@ def get_all_users():
 @admin_bp.route('/users/<int:user_id>/verify', methods=['PUT'])
 @jwt_required()
 def verify_landlord(user_id):
-    admin_id = get_jwt_identity()
+    admin_id = get_current_user_id()
     
     if not is_admin(admin_id):
         return jsonify({'error': 'Admin access required'}), 403
@@ -64,7 +64,7 @@ def verify_landlord(user_id):
 @admin_bp.route('/properties', methods=['GET'])
 @jwt_required()
 def get_all_properties():
-    admin_id = get_jwt_identity()
+    admin_id = get_current_user_id()
     
     if not is_admin(admin_id):
         return jsonify({'error': 'Admin access required'}), 403
@@ -92,7 +92,7 @@ def get_all_properties():
 @admin_bp.route('/properties/<int:property_id>/toggle-active', methods=['PUT'])
 @jwt_required()
 def toggle_property_active(property_id):
-    admin_id = get_jwt_identity()
+    admin_id = get_current_user_id()
     
     if not is_admin(admin_id):
         return jsonify({'error': 'Admin access required'}), 403
@@ -110,7 +110,7 @@ def toggle_property_active(property_id):
 @admin_bp.route('/properties/<int:property_id>', methods=['DELETE'])
 @jwt_required()
 def delete_property_admin(property_id):
-    admin_id = get_jwt_identity()
+    admin_id = get_current_user_id()
     
     if not is_admin(admin_id):
         return jsonify({'error': 'Admin access required'}), 403
@@ -125,7 +125,7 @@ def delete_property_admin(property_id):
 @admin_bp.route('/stats', methods=['GET'])
 @jwt_required()
 def get_admin_stats():
-    admin_id = get_jwt_identity()
+    admin_id = get_current_user_id()
     
     if not is_admin(admin_id):
         return jsonify({'error': 'Admin access required'}), 403

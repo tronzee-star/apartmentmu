@@ -1,24 +1,29 @@
 import { Link } from 'react-router-dom'
 import { MapPin, Bed, Bath, Heart } from 'lucide-react'
+import PropertyImage from './PropertyImage'
 
-const PropertyCard = ({ property, isSaved = false, onToggleSave }) => {
+const PropertyCard = ({ property, isSaved = false, isSaving = false, onToggleSave }) => {
   return (
     <div className="card hover:shadow-lg transition-shadow duration-300">
       <div className="relative">
-        <img 
-          src={property.images?.[0] || '/placeholder-house.jpg'} 
+        <PropertyImage
+          property={property}
           alt={property.title}
           className="w-full h-48 object-cover"
         />
         <div className="absolute top-3 right-3">
           <button
+            type="button"
+            disabled={isSaving}
             onClick={(e) => {
               e.preventDefault()
               onToggleSave && onToggleSave(property.id)
             }}
+            aria-label={isSaved ? 'Remove from saved properties' : 'Save property'}
+            aria-pressed={isSaved}
             className={`p-2 rounded-full ${
               isSaved ? 'bg-red-500 text-white' : 'bg-white text-gray-600'
-            } hover:scale-110 transition-transform`}
+            } hover:scale-110 transition-transform disabled:cursor-not-allowed disabled:opacity-60`}
           >
             <Heart className={`h-5 w-5 ${isSaved ? 'fill-current' : ''}`} />
           </button>

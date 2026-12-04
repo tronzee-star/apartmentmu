@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import PropertyCard from '../components/PropertyCard'
 import api from '../utils/api'
 import { Filter, X } from 'lucide-react'
+import useSavedProperties from '../hooks/useSavedProperties'
 
 const LOCATIONS = ['Mukuyu', 'Town', 'Pioneer', 'Catholic Area', 'Hill Top', 'Francfort', 'Prisons']
 const PROPERTY_TYPES = ['Apartment', 'House', 'Studio', 'Bed-sitter']
@@ -20,6 +21,13 @@ const SearchResults = () => {
     is_vacant: searchParams.get('is_vacant') || ''
   })
   const [showFilters, setShowFilters] = useState(false)
+  const {
+    savedPropertyIds,
+    pendingSaveIds,
+    loadingSaved,
+    saveError,
+    toggleSavedProperty
+  } = useSavedProperties()
 
   useEffect(() => {
     fetchProperties()
@@ -183,9 +191,20 @@ const SearchResults = () => {
       ) : (
         <>
           <p className="text-gray-600 mb-6">Found {properties.length} properties</p>
+          {saveError && (
+            <p role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-700">
+              {saveError}
+            </p>
+          )}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {properties.map(property => (
-              <PropertyCard key={property.id} property={property} />
+              <PropertyCard
+                key={property.id}
+                property={property}
+                isSaved={savedPropertyIds.has(property.id)}
+                isSaving={loadingSaved || pendingSaveIds.has(property.id)}
+                onToggleSave={toggleSavedProperty}
+              />
             ))}
           </div>
         </>

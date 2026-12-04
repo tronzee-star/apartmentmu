@@ -1,6 +1,6 @@
 from flask import Blueprint, request, jsonify
-from flask_jwt_extended import jwt_required, get_jwt_identity
-from extensions import db
+from flask_jwt_extended import jwt_required
+from extensions import db, get_current_user_id
 from models import Property, User, VALID_LOCATIONS, PROPERTY_TYPES
 import cloudinary
 import cloudinary.uploader
@@ -60,7 +60,7 @@ def get_property(property_id):
 @property_bp.route('', methods=['POST'])
 @jwt_required()
 def create_property():
-    user_id = get_jwt_identity()
+    user_id = get_current_user_id()
     user = User.query.get(user_id)
     
     if user.user_type != 'landlord':
@@ -111,7 +111,7 @@ def create_property():
 @property_bp.route('/<int:property_id>', methods=['PUT'])
 @jwt_required()
 def update_property(property_id):
-    user_id = get_jwt_identity()
+    user_id = get_current_user_id()
     property = Property.query.get_or_404(property_id)
     
     if property.landlord_id != user_id:
@@ -142,7 +142,7 @@ def update_property(property_id):
 @property_bp.route('/<int:property_id>', methods=['DELETE'])
 @jwt_required()
 def delete_property(property_id):
-    user_id = get_jwt_identity()
+    user_id = get_current_user_id()
     property = Property.query.get_or_404(property_id)
     
     if property.landlord_id != user_id:
@@ -156,7 +156,7 @@ def delete_property(property_id):
 @property_bp.route('/landlord', methods=['GET'])
 @jwt_required()
 def get_landlord_properties():
-    user_id = get_jwt_identity()
+    user_id = get_current_user_id()
     user = User.query.get(user_id)
     
     if user.user_type != 'landlord':

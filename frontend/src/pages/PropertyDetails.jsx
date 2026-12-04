@@ -3,6 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import api from '../utils/api'
 import { MapPin, Bed, Bath, Home, Calendar, Heart, MessageSquare, ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react'
+import PropertyImage from '../components/PropertyImage'
 
 const PropertyDetails = () => {
   const { id } = useParams()
@@ -127,37 +128,30 @@ const PropertyDetails = () => {
         <div className="lg:col-span-2">
           {/* Image Gallery */}
           <div className="relative bg-gray-200 rounded-lg overflow-hidden mb-6" style={{ height: '400px' }}>
-            {property.images && property.images.length > 0 ? (
+            <PropertyImage
+              property={property}
+              imageIndex={currentImageIndex}
+              alt={property.title}
+              className="w-full h-full object-cover"
+            />
+            {Array.isArray(property.images) && property.images.length > 1 && (
               <>
-                <img
-                  src={property.images[currentImageIndex]}
-                  alt={property.title}
-                  className="w-full h-full object-cover"
-                />
-                {property.images.length > 1 && (
-                  <>
-                    <button
-                      onClick={prevImage}
-                      className="absolute left-4 top-1/2 -translate-y-1/2 bg-white bg-opacity-80 p-2 rounded-full hover:bg-opacity-100"
-                    >
-                      <ChevronLeft className="h-6 w-6" />
-                    </button>
-                    <button
-                      onClick={nextImage}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 bg-white bg-opacity-80 p-2 rounded-full hover:bg-opacity-100"
-                    >
-                      <ChevronRight className="h-6 w-6" />
-                    </button>
-                    <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black bg-opacity-50 text-white px-3 py-1 rounded-full">
-                      {currentImageIndex + 1} / {property.images.length}
-                    </div>
-                  </>
-                )}
+                <button
+                  onClick={prevImage}
+                  className="absolute left-4 top-1/2 -translate-y-1/2 bg-white bg-opacity-80 p-2 rounded-full hover:bg-opacity-100"
+                >
+                  <ChevronLeft className="h-6 w-6" />
+                </button>
+                <button
+                  onClick={nextImage}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 bg-white bg-opacity-80 p-2 rounded-full hover:bg-opacity-100"
+                >
+                  <ChevronRight className="h-6 w-6" />
+                </button>
+                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black bg-opacity-50 text-white px-3 py-1 rounded-full">
+                  {currentImageIndex + 1} / {property.images.length}
+                </div>
               </>
-            ) : (
-              <div className="flex items-center justify-center h-full text-gray-400">
-                <Home className="h-24 w-24" />
-              </div>
             )}
           </div>
 

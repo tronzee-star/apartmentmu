@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import api from '../utils/api'
 import { Calendar, MessageSquare, Heart, Search, Clock, CheckCircle, XCircle } from 'lucide-react'
+import PropertyImage from '../components/PropertyImage'
 
 const TenantDashboard = () => {
   const { user } = useAuth()
@@ -55,8 +56,8 @@ const TenantDashboard = () => {
   return (
     <div className="dashboard-background max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-2">Welcome, {user?.full_name}</h1>
-        <p className="text-gray-600">Manage your rental search and viewings</p>
+        <h1 className="text-3xl font-bold mb-2 text-white">Welcome, {user?.full_name}</h1>
+        <p className="text-gray-200">Manage your rental search and viewings</p>
       </div>
 
       {/* Quick Stats */}
@@ -208,8 +209,8 @@ const TenantDashboard = () => {
                       to={`/property/${property.id}`}
                       className="card hover:shadow-lg transition-shadow"
                     >
-                      <img
-                        src={property.images?.[0] || '/placeholder-house.jpg'}
+                      <PropertyImage
+                        property={property}
                         alt={property.title}
                         className="w-full h-48 object-cover"
                       />

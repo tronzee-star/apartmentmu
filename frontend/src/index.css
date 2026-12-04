@@ -8,29 +8,41 @@
   }
 }
 
-.home-hero-background {
-  background-image:
-    linear-gradient(90deg, rgba(15, 23, 42, 0.78), rgba(15, 23, 42, 0.52)),
-    url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=2000&q=85');
-  background-position: center;
-  background-size: cover;
-}
-
+.home-page-background,
+.login-page-background,
 .dashboard-background {
   isolation: isolate;
   position: relative;
 }
 
+.home-page-background::before,
+.login-page-background::before,
 .dashboard-background::before {
-  background-image:
-    linear-gradient(rgba(248, 250, 252, 0.78), rgba(248, 250, 252, 0.88)),
-    url('https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=2000&q=85');
   background-position: center;
   background-size: cover;
   content: '';
   inset: 0;
   position: fixed;
+  transform: scale(1.03);
+  filter: blur(4px);
   z-index: -1;
+}
+
+.home-page-background::before,
+.login-page-background::before {
+  background-image:
+    linear-gradient(rgba(2, 6, 23, 0.4), rgba(2, 6, 23, 0.4)),
+    url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=2000&q=85');
+}
+
+.home-hero-background {
+  background: linear-gradient(90deg, rgba(15, 23, 42, 0.78), rgba(15, 23, 42, 0.52));
+}
+
+.dashboard-background::before {
+  background-image:
+    linear-gradient(rgba(2, 6, 23, 0.68), rgba(2, 6, 23, 0.68)),
+    url('https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=2000&q=85');
 }
 
 @layer components {

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Search, MapPin, Home as HomeIcon, Shield, Users, ArrowRight } from 'lucide-react'
 import PropertyCard from '../components/PropertyCard'
 import api from '../utils/api'
+import useSavedProperties from '../hooks/useSavedProperties'
 
 const LOCATIONS = ['Mukuyu', 'Town', 'Pioneer', 'Catholic Area', 'Hill Top', 'Francfort', 'Prisons']
 const PROPERTY_TYPES = ['Apartment', 'House', 'Studio', 'Bed-sitter']
@@ -17,6 +18,13 @@ const Home = () => {
   })
   const [featuredProperties, setFeaturedProperties] = useState([])
   const [loading, setLoading] = useState(true)
+  const {
+    savedPropertyIds,
+    pendingSaveIds,
+    loadingSaved,
+    saveError,
+    toggleSavedProperty
+  } = useSavedProperties()
 
   useEffect(() => {
     fetchFeaturedProperties()
@@ -43,7 +51,7 @@ const Home = () => {
   }
 
   return (
-    <div>
+    <div className="home-page-background">
       {/* Hero Section */}
       <section className="home-hero-background text-white py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -134,7 +142,7 @@ const Home = () => {
       </section>
 
       {/* How It Works */}
-      <section className="py-16 bg-white">
+      <section className="py-16 bg-slate-950/75 text-white backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl font-bold text-center mb-12">How It Works</h2>
           
@@ -144,7 +152,7 @@ const Home = () => {
                 <Search className="h-10 w-10 text-primary-600" />
               </div>
               <h3 className="text-xl font-semibold mb-2">Search Properties</h3>
-              <p className="text-gray-600">
+              <p className="text-gray-200">
                 Browse available rentals by location, price, and amenities from the comfort of your home
               </p>
             </div>
@@ -154,7 +162,7 @@ const Home = () => {
                 <HomeIcon className="h-10 w-10 text-primary-600" />
               </div>
               <h3 className="text-xl font-semibold mb-2">View & Connect</h3>
-              <p className="text-gray-600">
+              <p className="text-gray-200">
                 View actual empty apartment photos and request viewings or message landlords directly
               </p>
             </div>
@@ -164,7 +172,7 @@ const Home = () => {
                 <Shield className="h-10 w-10 text-primary-600" />
               </div>
               <h3 className="text-xl font-semibold mb-2">Rent with Confidence</h3>
-              <p className="text-gray-600">
+              <p className="text-gray-200">
                 Verified landlords and transparent listings help you find the perfect home
               </p>
             </div>
@@ -173,7 +181,7 @@ const Home = () => {
       </section>
 
       {/* Featured Properties */}
-      <section className="py-16 bg-gray-50">
+      <section className="py-16 bg-slate-950/75 text-white backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center mb-8">
             <h2 className="text-3xl font-bold">Featured Vacant Properties</h2>
@@ -186,13 +194,24 @@ const Home = () => {
           {loading ? (
             <div className="text-center py-12">Loading properties...</div>
           ) : featuredProperties.length === 0 ? (
-            <div className="text-center py-12 text-gray-500">
+            <div className="text-center py-12 text-gray-200">
               No properties available at the moment
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {saveError && (
+                <p role="alert" className="col-span-full rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-700">
+                  {saveError}
+                </p>
+              )}
               {featuredProperties.map(property => (
-                <PropertyCard key={property.id} property={property} />
+                <PropertyCard
+                  key={property.id}
+                  property={property}
+                  isSaved={savedPropertyIds.has(property.id)}
+                  isSaving={loadingSaved || pendingSaveIds.has(property.id)}
+                  onToggleSave={toggleSavedProperty}
+                />
               ))}
             </div>
           )}
@@ -200,7 +219,7 @@ const Home = () => {
       </section>
 
       {/* Popular Locations */}
-      <section className="py-16 bg-white">
+      <section className="py-16 bg-slate-950/75 text-white backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl font-bold text-center mb-12">Popular Neighbourhoods</h2>
           
@@ -209,7 +228,7 @@ const Home = () => {
               <Link
                 key={location}
                 to={`/search?location=${location}`}
-                className="bg-gray-100 rounded-lg p-6 text-center hover:bg-primary-100 transition-colors"
+                className="bg-white/10 border border-white/20 rounded-lg p-6 text-center text-white hover:bg-white/20 transition-colors"
               >
                 <MapPin className="h-8 w-8 mx-auto mb-2 text-primary-600" />
                 <span className="font-medium">{location}</span>
@@ -219,13 +238,13 @@ const Home = () => {
         </div>
       </section>
 
-      {/* For Landlords */}
-      <section className="py-16 bg-primary-50">
+      {/* Landlord and tenant calls to action */}
+      <section className="py-16 bg-slate-950/75 text-white backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-            <div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="rounded-xl border border-white/15 bg-white/10 p-8 backdrop-blur-sm">
               <h2 className="text-3xl font-bold mb-4">Are You a Landlord?</h2>
-              <p className="text-gray-600 mb-6">
+              <p className="text-gray-200 mb-6">
                 List your vacant properties and reach thousands of potential tenants in Murang'a. 
                 Manage inquiries, schedule viewings, and communicate with tenants all in one place.
               </p>
@@ -248,22 +267,30 @@ const Home = () => {
                 <ArrowRight className="h-5 w-5 ml-2" />
               </Link>
             </div>
-            <div className="bg-white rounded-xl shadow-lg p-8">
-              <h3 className="text-xl font-semibold mb-4">Quick Stats</h3>
-              <div className="space-y-4">
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-600">Active Locations</span>
-                  <span className="font-bold text-2xl text-primary-600">7</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-600">Property Types</span>
-                  <span className="font-bold text-2xl text-primary-600">4</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-600">24/7 Availability</span>
-                  <span className="font-bold text-2xl text-primary-600">Yes</span>
-                </div>
-              </div>
+
+            <div className="rounded-xl border border-white/15 bg-white/10 p-8 backdrop-blur-sm">
+              <h2 className="text-3xl font-bold mb-4">Looking for a House?</h2>
+              <p className="text-gray-200 mb-6">
+                Explore available rentals in Murang'a, find a place that fits your needs, and connect directly with landlords.
+              </p>
+              <ul className="space-y-3 mb-6">
+                <li className="flex items-center">
+                  <Search className="h-5 w-5 mr-2 text-primary-400" />
+                  <span>Search by location, price, and property type</span>
+                </li>
+                <li className="flex items-center">
+                  <HomeIcon className="h-5 w-5 mr-2 text-primary-400" />
+                  <span>Explore apartments, houses, and studios</span>
+                </li>
+                <li className="flex items-center">
+                  <Shield className="h-5 w-5 mr-2 text-primary-400" />
+                  <span>Request viewings and contact landlords</span>
+                </li>
+              </ul>
+              <Link to="/search" className="btn-primary inline-flex items-center">
+                Find a Home
+                <ArrowRight className="h-5 w-5 ml-2" />
+              </Link>
             </div>
           </div>
         </div>

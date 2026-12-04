@@ -9,7 +9,7 @@ const TenantDashboard = () => {
   const { user } = useAuth()
   const [viewingRequests, setViewingRequests] = useState([])
   const [savedProperties, setSavedProperties] = useState([])
-  const [activeTab, setActiveTab] = useState('viewings')
+  const [activeTab, setActiveTab] = useState('saved')
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {

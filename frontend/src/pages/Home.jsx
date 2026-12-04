@@ -230,7 +230,7 @@ const Home = () => {
             </div>
           </div>
           <div className="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
-            <p>&copy; 2024 PropertyConnect Murang'a. All rights reserved.</p>
+            <p>&copy; 2026 Bonfas Ogaro. All Rights Reserved.</p>
           </div>
         </div>
       </footer>

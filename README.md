@@ -247,9 +247,21 @@ The frontend will run on `http://localhost:5173`
 - Property verification badges
 - Advanced analytics dashboard
 
-## License
+## Copyright and License
 
-This project is licensed under the MIT License.
+Copyright © 2026 Bonfas Ogaro. All Rights Reserved.
+
+This project, including its source code, design, user interface, graphics, documentation, and other original materials, is the intellectual property of the project owner.
+
+**Restrictions:**
+
+- No unauthorized copying, reproduction, or redistribution of this project's source code.
+- No modification, republishing, or commercial use without prior written permission from the copyright owner.
+- No unauthorized use of the project's branding, design, or other original assets.
+
+Permission to use, copy, modify, or distribute any part of this project must be obtained from the copyright owner.
+
+All rights reserved.
 
 ## Support
 

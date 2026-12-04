@@ -3,11 +3,13 @@ import { Link } from 'react-router-dom'
 import { Search, MapPin, Home as HomeIcon, Shield, Users, ArrowRight } from 'lucide-react'
 import PropertyCard from '../components/PropertyCard'
 import api from '../utils/api'
+import { useAuth } from '../context/AuthContext'
 import useSavedProperties from '../hooks/useSavedProperties'
 
 const LOCATIONS = ['Mukuyu', 'Town', 'Pioneer', 'Catholic Area', 'Hill Top', 'Francfort', 'Prisons']
 
 const Home = () => {
+  const { user } = useAuth()
   const [featuredProperties, setFeaturedProperties] = useState([])
   const [loading, setLoading] = useState(true)
   const { savedPropertyIds, saveError } = useSavedProperties()
@@ -91,10 +93,12 @@ const Home = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center mb-8">
             <h2 className="text-3xl font-bold">Featured Vacant Properties</h2>
-            <Link to="/search" className="btn-primary flex items-center">
-              View All
-              <ArrowRight className="h-5 w-5 ml-2" />
-            </Link>
+            {user && (
+              <Link to="/search" className="btn-primary flex items-center">
+                View All
+                <ArrowRight className="h-5 w-5 ml-2" />
+              </Link>
+            )}
           </div>
           
           {loading ? (
@@ -115,7 +119,7 @@ const Home = () => {
                   key={property.id}
                   property={property}
                   isSaved={savedPropertyIds.has(property.id)}
-                  linkTo="/search"
+                  linkTo={user ? '/search' : '/login'}
                 />
               ))}
             </div>
@@ -124,24 +128,26 @@ const Home = () => {
       </section>
 
       {/* Popular Locations */}
-      <section className="py-16 bg-slate-950/75 text-white backdrop-blur-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-center mb-12">Popular Neighbourhoods</h2>
-          
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {LOCATIONS.map(location => (
-              <Link
-                key={location}
-                to={`/search?location=${location}`}
-                className="bg-white/10 border border-white/20 rounded-lg p-6 text-center text-white hover:bg-white/20 transition-colors"
-              >
-                <MapPin className="h-8 w-8 mx-auto mb-2 text-primary-600" />
-                <span className="font-medium">{location}</span>
-              </Link>
-            ))}
+      {user && (
+        <section className="py-16 bg-slate-950/75 text-white backdrop-blur-sm">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 className="text-3xl font-bold text-center mb-12">Popular Neighbourhoods</h2>
+
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {LOCATIONS.map(location => (
+                <Link
+                  key={location}
+                  to={`/search?location=${location}`}
+                  className="bg-white/10 border border-white/20 rounded-lg p-6 text-center text-white hover:bg-white/20 transition-colors"
+                >
+                  <MapPin className="h-8 w-8 mx-auto mb-2 text-primary-600" />
+                  <span className="font-medium">{location}</span>
+                </Link>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Landlord and tenant calls to action */}
       <section className="py-16 bg-slate-950/75 text-white backdrop-blur-sm">
@@ -173,30 +179,32 @@ const Home = () => {
               </Link>
             </div>
 
-            <div className="rounded-xl border border-white/15 bg-white/10 p-8 backdrop-blur-sm">
-              <h2 className="text-3xl font-bold mb-4">Looking for a House?</h2>
-              <p className="text-gray-200 mb-6">
-                Explore available rentals in Murang'a, find a place that fits your needs, and connect directly with landlords.
-              </p>
-              <ul className="space-y-3 mb-6">
-                <li className="flex items-center">
-                  <Search className="h-5 w-5 mr-2 text-primary-400" />
-                  <span>Search by location, price, and property type</span>
-                </li>
-                <li className="flex items-center">
-                  <HomeIcon className="h-5 w-5 mr-2 text-primary-400" />
-                  <span>Explore apartments, houses, and studios</span>
-                </li>
-                <li className="flex items-center">
-                  <Shield className="h-5 w-5 mr-2 text-primary-400" />
-                  <span>Request viewings and contact landlords</span>
-                </li>
-              </ul>
-              <Link to="/search" className="btn-primary inline-flex items-center">
-                Find a Home
-                <ArrowRight className="h-5 w-5 ml-2" />
-              </Link>
-            </div>
+            {user && (
+              <div className="rounded-xl border border-white/15 bg-white/10 p-8 backdrop-blur-sm">
+                <h2 className="text-3xl font-bold mb-4">Looking for a House?</h2>
+                <p className="text-gray-200 mb-6">
+                  Explore available rentals in Murang'a, find a place that fits your needs, and connect directly with landlords.
+                </p>
+                <ul className="space-y-3 mb-6">
+                  <li className="flex items-center">
+                    <Search className="h-5 w-5 mr-2 text-primary-400" />
+                    <span>Search by location, price, and property type</span>
+                  </li>
+                  <li className="flex items-center">
+                    <HomeIcon className="h-5 w-5 mr-2 text-primary-400" />
+                    <span>Explore apartments, houses, and studios</span>
+                  </li>
+                  <li className="flex items-center">
+                    <Shield className="h-5 w-5 mr-2 text-primary-400" />
+                    <span>Request viewings and contact landlords</span>
+                  </li>
+                </ul>
+                <Link to="/search" className="btn-primary inline-flex items-center">
+                  Find a Home
+                  <ArrowRight className="h-5 w-5 ml-2" />
+                </Link>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -215,7 +223,7 @@ const Home = () => {
               <h3 className="text-xl font-bold mb-4">Quick Links</h3>
               <ul className="space-y-2 text-gray-400">
                 <li><Link to="/" className="hover:text-white">Home</Link></li>
-                <li><Link to="/search" className="hover:text-white">Search Properties</Link></li>
+                {user && <li><Link to="/search" className="hover:text-white">Search Properties</Link></li>}
                 <li><Link to="/login" className="hover:text-white">Login</Link></li>
                 <li><Link to="/register" className="hover:text-white">Register</Link></li>
               </ul>

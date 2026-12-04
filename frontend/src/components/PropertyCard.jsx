@@ -2,9 +2,9 @@ import { Link } from 'react-router-dom'
 import { MapPin, Bed, Bath, Heart } from 'lucide-react'
 import PropertyImage from './PropertyImage'
 
-const PropertyCard = ({ property, isSaved = false, isSaving = false, onToggleSave }) => {
-  return (
-    <div className="card hover:shadow-lg transition-shadow duration-300">
+const PropertyCard = ({ property, isSaved = false, isSaving = false, onToggleSave, linkTo }) => {
+  const cardContent = (
+    <>
       <div className="relative">
         <PropertyImage
           property={property}
@@ -12,21 +12,32 @@ const PropertyCard = ({ property, isSaved = false, isSaving = false, onToggleSav
           className="w-full h-48 object-cover"
         />
         <div className="absolute top-3 right-3">
-          <button
-            type="button"
-            disabled={isSaving}
-            onClick={(e) => {
-              e.preventDefault()
-              onToggleSave && onToggleSave(property.id)
-            }}
-            aria-label={isSaved ? 'Remove from saved properties' : 'Save property'}
-            aria-pressed={isSaved}
-            className={`p-2 rounded-full ${
-              isSaved ? 'bg-red-500 text-white' : 'bg-white text-gray-600'
-            } hover:scale-110 transition-transform disabled:cursor-not-allowed disabled:opacity-60`}
-          >
-            <Heart className={`h-5 w-5 ${isSaved ? 'fill-current' : ''}`} />
-          </button>
+          {linkTo ? (
+            <span
+              aria-hidden="true"
+              className={`p-2 rounded-full ${
+                isSaved ? 'bg-red-500 text-white' : 'bg-white text-gray-600'
+              }`}
+            >
+              <Heart className={`h-5 w-5 ${isSaved ? 'fill-current' : ''}`} />
+            </span>
+          ) : (
+            <button
+              type="button"
+              disabled={isSaving}
+              onClick={(e) => {
+                e.preventDefault()
+                onToggleSave && onToggleSave(property.id)
+              }}
+              aria-label={isSaved ? 'Remove from saved properties' : 'Save property'}
+              aria-pressed={isSaved}
+              className={`p-2 rounded-full ${
+                isSaved ? 'bg-red-500 text-white' : 'bg-white text-gray-600'
+              } hover:scale-110 transition-transform disabled:cursor-not-allowed disabled:opacity-60`}
+            >
+              <Heart className={`h-5 w-5 ${isSaved ? 'fill-current' : ''}`} />
+            </button>
+          )}
         </div>
         <div className="absolute top-3 left-3">
           <span className={`px-3 py-1 rounded-full text-sm font-medium ${
@@ -66,15 +77,26 @@ const PropertyCard = ({ property, isSaved = false, isSaving = false, onToggleSav
             </span>
             <span className="text-gray-500 text-sm">/month</span>
           </div>
-          <Link 
-            to={`/property/${property.id}`}
-            className="btn-primary text-sm"
-          >
-            View Details
-          </Link>
+          {linkTo ? (
+            <span className="btn-primary text-sm">View Details</span>
+          ) : (
+            <Link to={`/property/${property.id}`} className="btn-primary text-sm">
+              View Details
+            </Link>
+          )}
         </div>
       </div>
-    </div>
+    </>
+  )
+
+  const className = 'card hover:shadow-lg transition-shadow duration-300'
+
+  return linkTo ? (
+    <Link to={linkTo} className={`block ${className}`}>
+      {cardContent}
+    </Link>
+  ) : (
+    <div className={className}>{cardContent}</div>
   )
 }
 

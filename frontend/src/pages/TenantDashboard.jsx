@@ -106,17 +106,6 @@ const TenantDashboard = () => {
         <div className="border-b">
           <div className="flex space-x-8 px-6">
             <button
-              onClick={() => setActiveTab('viewings')}
-              className={`py-4 px-2 border-b-2 font-medium ${
-                activeTab === 'viewings'
-                  ? 'border-primary-600 text-primary-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700'
-              }`}
-            >
-              <Calendar className="h-5 w-5 inline mr-2" />
-              Viewing Requests
-            </button>
-            <button
               onClick={() => setActiveTab('saved')}
               className={`py-4 px-2 border-b-2 font-medium ${
                 activeTab === 'saved'
@@ -126,6 +115,17 @@ const TenantDashboard = () => {
             >
               <Heart className="h-5 w-5 inline mr-2" />
               Saved Properties
+            </button>
+            <button
+              onClick={() => setActiveTab('viewings')}
+              className={`py-4 px-2 border-b-2 font-medium ${
+                activeTab === 'viewings'
+                  ? 'border-primary-600 text-primary-600'
+                  : 'border-transparent text-gray-500 hover:text-gray-700'
+              }`}
+            >
+              <Calendar className="h-5 w-5 inline mr-2" />
+              Viewing Requests
             </button>
           </div>
         </div>

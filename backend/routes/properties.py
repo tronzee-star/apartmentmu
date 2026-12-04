@@ -41,7 +41,11 @@ def get_properties():
     if is_vacant is not None:
         query = query.filter_by(is_vacant=is_vacant.lower() == 'true')
     
-    properties = query.order_by(Property.created_at.desc()).all()
+    properties = query.order_by(
+        Property.is_vacant.desc(),
+        Property.created_at.desc(),
+        Property.id.desc()
+    ).all()
     
     return jsonify({
         'properties': [property.to_dict() for property in properties],

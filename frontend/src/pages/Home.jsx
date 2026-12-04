@@ -18,13 +18,7 @@ const Home = () => {
   })
   const [featuredProperties, setFeaturedProperties] = useState([])
   const [loading, setLoading] = useState(true)
-  const {
-    savedPropertyIds,
-    pendingSaveIds,
-    loadingSaved,
-    saveError,
-    toggleSavedProperty
-  } = useSavedProperties()
+  const { savedPropertyIds, saveError } = useSavedProperties()
 
   useEffect(() => {
     fetchFeaturedProperties()
@@ -33,7 +27,7 @@ const Home = () => {
   const fetchFeaturedProperties = async () => {
     try {
       const response = await api.get('/properties?is_vacant=true')
-      setFeaturedProperties(response.data.properties.slice(0, 6))
+      setFeaturedProperties(response.data.properties.slice(0, 3))
     } catch (error) {
       console.error('Error fetching properties:', error)
     } finally {
@@ -209,8 +203,7 @@ const Home = () => {
                   key={property.id}
                   property={property}
                   isSaved={savedPropertyIds.has(property.id)}
-                  isSaving={loadingSaved || pendingSaveIds.has(property.id)}
-                  onToggleSave={toggleSavedProperty}
+                  linkTo="/search"
                 />
               ))}
             </div>

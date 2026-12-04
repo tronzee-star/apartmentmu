@@ -1,5 +1,6 @@
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required
+from sqlalchemy import or_
 from extensions import db, get_current_user_id
 from models import Property, User, VALID_LOCATIONS, PROPERTY_TYPES
 import cloudinary
@@ -10,6 +11,7 @@ property_bp = Blueprint('properties', __name__)
 @property_bp.route('', methods=['GET'])
 def get_properties():
     # Get query parameters for filtering
+    search = request.args.get('search', '').strip()
     location = request.args.get('location')
     property_type = request.args.get('property_type')
     min_price = request.args.get('min_price', type=int)
@@ -18,6 +20,16 @@ def get_properties():
     is_vacant = request.args.get('is_vacant')
     
     query = Property.query.filter_by(is_active=True)
+
+    if search:
+        search_pattern = f'%{search}%'
+        query = query.filter(or_(
+            Property.title.ilike(search_pattern),
+            Property.description.ilike(search_pattern),
+            Property.address.ilike(search_pattern),
+            Property.location.ilike(search_pattern),
+            Property.property_type.ilike(search_pattern)
+        ))
     
     if location:
         if location not in VALID_LOCATIONS:

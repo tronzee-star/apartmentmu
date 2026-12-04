@@ -13,6 +13,7 @@ const SearchResults = () => {
   const [properties, setProperties] = useState([])
   const [loading, setLoading] = useState(true)
   const [filters, setFilters] = useState({
+    search: searchParams.get('search') || '',
     location: searchParams.get('location') || '',
     property_type: searchParams.get('property_type') || '',
     min_price: searchParams.get('min_price') || '',
@@ -58,6 +59,7 @@ const SearchResults = () => {
 
   const clearFilters = () => {
     const clearedFilters = {
+      search: '',
       location: '',
       property_type: '',
       min_price: '',
@@ -71,9 +73,9 @@ const SearchResults = () => {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="search-page-background max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-3xl font-bold">Search Results</h1>
+        <h1 className="text-3xl font-bold text-white">Search Results</h1>
         <button
           onClick={() => setShowFilters(!showFilters)}
           className="btn-secondary flex items-center"
@@ -87,6 +89,19 @@ const SearchResults = () => {
         onSubmit={applyFilters}
         className="bg-white/95 backdrop-blur-sm rounded-xl shadow-2xl p-6 mb-8 border border-white/20"
       >
+        <div className="relative mb-4">
+          <label htmlFor="property-search" className="sr-only">Search properties</label>
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-500" />
+          <input
+            id="property-search"
+            type="search"
+            className="input-field pl-11"
+            placeholder="Search by house name, type, or location"
+            value={filters.search}
+            onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+          />
+        </div>
+
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
           <div>
             <label className="block text-gray-800 text-sm font-semibold mb-2">Location</label>
@@ -204,7 +219,7 @@ const SearchResults = () => {
         </div>
       ) : (
         <>
-          <p className="text-gray-600 mb-6">Found {properties.length} properties</p>
+          <p className="text-gray-200 mb-6">Found {properties.length} properties</p>
           {saveError && (
             <p role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-700">
               {saveError}

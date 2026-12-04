@@ -39,6 +39,10 @@ const Home = () => {
             <p className="text-xl text-primary-100">
               Browse vacant apartments and houses without leaving your home
             </p>
+            <p className="max-w-3xl mx-auto mt-5 text-lg leading-relaxed text-gray-200">
+              Explore rentals across Murang'a County, compare prices and amenities, and find a place
+              that fits your needs. Save properties you like or contact landlords to arrange a viewing.
+            </p>
           </div>
         </div>
       </section>

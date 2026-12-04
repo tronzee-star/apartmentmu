@@ -6,16 +6,8 @@ import api from '../utils/api'
 import useSavedProperties from '../hooks/useSavedProperties'
 
 const LOCATIONS = ['Mukuyu', 'Town', 'Pioneer', 'Catholic Area', 'Hill Top', 'Francfort', 'Prisons']
-const PROPERTY_TYPES = ['Apartment', 'House', 'Studio', 'Bed-sitter']
 
 const Home = () => {
-  const [searchParams, setSearchParams] = useState({
-    location: '',
-    property_type: '',
-    min_price: '',
-    max_price: '',
-    bedrooms: ''
-  })
   const [featuredProperties, setFeaturedProperties] = useState([])
   const [loading, setLoading] = useState(true)
   const { savedPropertyIds, saveError } = useSavedProperties()
@@ -35,15 +27,6 @@ const Home = () => {
     }
   }
 
-  const handleSearch = (e) => {
-    e.preventDefault()
-    const params = new URLSearchParams()
-    Object.entries(searchParams).forEach(([key, value]) => {
-      if (value) params.append(key, value)
-    })
-    window.location.href = `/search?${params.toString()}`
-  }
-
   return (
     <div className="home-page-background">
       {/* Hero Section */}
@@ -57,81 +40,6 @@ const Home = () => {
               Browse vacant apartments and houses without leaving your home
             </p>
           </div>
-
-          {/* Search Form */}
-          <form onSubmit={handleSearch} className="bg-white/95 backdrop-blur-sm rounded-xl shadow-2xl p-6 max-w-4xl mx-auto border border-white/20">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-              <div>
-                <label className="block text-gray-800 text-sm font-semibold mb-2">Location</label>
-                <select
-                  className="input-field"
-                  value={searchParams.location}
-                  onChange={(e) => setSearchParams({...searchParams, location: e.target.value})}
-                >
-                  <option value="">All Locations</option>
-                  {LOCATIONS.map(loc => (
-                    <option key={loc} value={loc}>{loc}</option>
-                  ))}
-                </select>
-              </div>
-              
-              <div>
-                <label className="block text-gray-800 text-sm font-semibold mb-2">Property Type</label>
-                <select
-                  className="input-field"
-                  value={searchParams.property_type}
-                  onChange={(e) => setSearchParams({...searchParams, property_type: e.target.value})}
-                >
-                  <option value="">All Types</option>
-                  {PROPERTY_TYPES.map(type => (
-                    <option key={type} value={type}>{type}</option>
-                  ))}
-                </select>
-              </div>
-              
-              <div>
-                <label className="block text-gray-800 text-sm font-semibold mb-2">Min Price (KES)</label>
-                <input
-                  type="number"
-                  className="input-field"
-                  placeholder="Min"
-                  value={searchParams.min_price}
-                  onChange={(e) => setSearchParams({...searchParams, min_price: e.target.value})}
-                />
-              </div>
-              
-              <div>
-                <label className="block text-gray-800 text-sm font-semibold mb-2">Max Price (KES)</label>
-                <input
-                  type="number"
-                  className="input-field"
-                  placeholder="Max"
-                  value={searchParams.max_price}
-                  onChange={(e) => setSearchParams({...searchParams, max_price: e.target.value})}
-                />
-              </div>
-              
-              <div>
-                <label className="block text-gray-800 text-sm font-semibold mb-2">Bedrooms</label>
-                <select
-                  className="input-field"
-                  value={searchParams.bedrooms}
-                  onChange={(e) => setSearchParams({...searchParams, bedrooms: e.target.value})}
-                >
-                  <option value="">Any</option>
-                  <option value="1">1</option>
-                  <option value="2">2</option>
-                  <option value="3">3</option>
-                  <option value="4">4+</option>
-                </select>
-              </div>
-            </div>
-            
-            <button type="submit" className="w-full mt-4 btn-primary flex items-center justify-center">
-              <Search className="h-5 w-5 mr-2" />
-              Search Properties
-            </button>
-          </form>
         </div>
       </section>
 

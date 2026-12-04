@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import PropertyCard from '../components/PropertyCard'
 import api from '../utils/api'
-import { Filter, X } from 'lucide-react'
+import { Filter, Search, X } from 'lucide-react'
 import useSavedProperties from '../hooks/useSavedProperties'
 
 const LOCATIONS = ['Mukuyu', 'Town', 'Pioneer', 'Catholic Area', 'Hill Top', 'Francfort', 'Prisons']
@@ -33,11 +33,11 @@ const SearchResults = () => {
     fetchProperties()
   }, [])
 
-  const fetchProperties = async () => {
+  const fetchProperties = async (activeFilters = filters) => {
     setLoading(true)
     try {
       const params = new URLSearchParams()
-      Object.entries(filters).forEach(([key, value]) => {
+      Object.entries(activeFilters).forEach(([key, value]) => {
         if (value) params.append(key, value)
       })
       
@@ -50,20 +50,24 @@ const SearchResults = () => {
     }
   }
 
-  const applyFilters = () => {
+  const applyFilters = (event) => {
+    event?.preventDefault()
     fetchProperties()
     setShowFilters(false)
   }
 
   const clearFilters = () => {
-    setFilters({
+    const clearedFilters = {
       location: '',
       property_type: '',
       min_price: '',
       max_price: '',
       bedrooms: '',
       is_vacant: ''
-    })
+    }
+    setFilters(clearedFilters)
+    fetchProperties(clearedFilters)
+    setShowFilters(false)
   }
 
   return (
@@ -79,93 +83,103 @@ const SearchResults = () => {
         </button>
       </div>
 
+      <form
+        onSubmit={applyFilters}
+        className="bg-white/95 backdrop-blur-sm rounded-xl shadow-2xl p-6 mb-8 border border-white/20"
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div>
+            <label className="block text-gray-800 text-sm font-semibold mb-2">Location</label>
+            <select
+              className="input-field"
+              value={filters.location}
+              onChange={(e) => setFilters({ ...filters, location: e.target.value })}
+            >
+              <option value="">All Locations</option>
+              {LOCATIONS.map(loc => (
+                <option key={loc} value={loc}>{loc}</option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-gray-800 text-sm font-semibold mb-2">Property Type</label>
+            <select
+              className="input-field"
+              value={filters.property_type}
+              onChange={(e) => setFilters({ ...filters, property_type: e.target.value })}
+            >
+              <option value="">All Types</option>
+              {PROPERTY_TYPES.map(type => (
+                <option key={type} value={type}>{type}</option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-gray-800 text-sm font-semibold mb-2">Min Price (KES)</label>
+            <input
+              type="number"
+              className="input-field"
+              placeholder="Min"
+              value={filters.min_price}
+              onChange={(e) => setFilters({ ...filters, min_price: e.target.value })}
+            />
+          </div>
+
+          <div>
+            <label className="block text-gray-800 text-sm font-semibold mb-2">Max Price (KES)</label>
+            <input
+              type="number"
+              className="input-field"
+              placeholder="Max"
+              value={filters.max_price}
+              onChange={(e) => setFilters({ ...filters, max_price: e.target.value })}
+            />
+          </div>
+
+          <div>
+            <label className="block text-gray-800 text-sm font-semibold mb-2">Bedrooms</label>
+            <select
+              className="input-field"
+              value={filters.bedrooms}
+              onChange={(e) => setFilters({ ...filters, bedrooms: e.target.value })}
+            >
+              <option value="">Any</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4+</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" className="w-full mt-4 btn-primary flex items-center justify-center">
+          <Search className="h-5 w-5 mr-2" />
+          Search Properties
+        </button>
+      </form>
+
       {showFilters && (
         <div className="bg-white rounded-lg shadow-md p-6 mb-6">
           <div className="flex justify-between items-center mb-4">
-            <h2 className="text-xl font-semibold">Filter Properties</h2>
+            <h2 className="text-xl font-semibold">Additional Filters</h2>
             <button onClick={() => setShowFilters(false)}>
               <X className="h-5 w-5" />
             </button>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Location</label>
-              <select
-                className="input-field"
-                value={filters.location}
-                onChange={(e) => setFilters({...filters, location: e.target.value})}
-              >
-                <option value="">All Locations</option>
-                {LOCATIONS.map(loc => (
-                  <option key={loc} value={loc}>{loc}</option>
-                ))}
-              </select>
-            </div>
-            
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Property Type</label>
-              <select
-                className="input-field"
-                value={filters.property_type}
-                onChange={(e) => setFilters({...filters, property_type: e.target.value})}
-              >
-                <option value="">All Types</option>
-                {PROPERTY_TYPES.map(type => (
-                  <option key={type} value={type}>{type}</option>
-                ))}
-              </select>
-            </div>
-            
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Min Price (KES)</label>
-              <input
-                type="number"
-                className="input-field"
-                placeholder="Min"
-                value={filters.min_price}
-                onChange={(e) => setFilters({...filters, min_price: e.target.value})}
-              />
-            </div>
-            
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Max Price (KES)</label>
-              <input
-                type="number"
-                className="input-field"
-                placeholder="Max"
-                value={filters.max_price}
-                onChange={(e) => setFilters({...filters, max_price: e.target.value})}
-              />
-            </div>
-            
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Bedrooms</label>
-              <select
-                className="input-field"
-                value={filters.bedrooms}
-                onChange={(e) => setFilters({...filters, bedrooms: e.target.value})}
-              >
-                <option value="">Any</option>
-                <option value="1">1</option>
-                <option value="2">2</option>
-                <option value="3">3</option>
-                <option value="4">4+</option>
-              </select>
-            </div>
-            
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Vacancy Status</label>
-              <select
-                className="input-field"
-                value={filters.is_vacant}
-                onChange={(e) => setFilters({...filters, is_vacant: e.target.value})}
-              >
-                <option value="">All</option>
-                <option value="true">Vacant Only</option>
-                <option value="false">Occupied</option>
-              </select>
-            </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Vacancy Status</label>
+            <select
+              className="input-field max-w-sm"
+              value={filters.is_vacant}
+              onChange={(e) => setFilters({ ...filters, is_vacant: e.target.value })}
+            >
+              <option value="">All</option>
+              <option value="true">Vacant Only</option>
+              <option value="false">Occupied</option>
+            </select>
           </div>
           
           <div className="flex space-x-4 mt-6">

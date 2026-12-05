@@ -221,7 +221,7 @@ The Render Blueprint generates `SECRET_KEY` and `JWT_SECRET_KEY` values and prov
 ### Other hosting options
 
 - **Frontend:** Vercel is the simplest fit for this Vite SPA; Netlify or Cloudflare Pages can also serve the `frontend/dist` build. Configure `VITE_API_URL` on whichever frontend host you choose.
-- **Backend:** Render is the easiest fit for the included Blueprint. Railway, Fly.io, or a managed container host can run the Flask app with Gunicorn; configure the same environment variables and run `flask --app app db upgrade` before starting `gunicorn app:app`.
+- **Backend:** Render is the easiest fit for the included Blueprint. Railway, Fly.io, or a managed container host can run the Flask app with Gunicorn; configure the same environment variables and run `python -m flask --app app db upgrade` before starting `python -m gunicorn app:app`.
 - **Database:** Use managed PostgreSQL from Render, Neon, Supabase, or Railway. Keep it private and use the provider's SSL-enabled connection string. Cloudinary remains the image store; uploaded files should not be stored on the backend's local filesystem.
 
 ## Environment Variables

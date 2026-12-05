@@ -3,8 +3,8 @@ services:
     name: propertyconnect-backend
     env: python
     rootDir: backend
-    buildCommand: pip install -r requirements.txt
-    startCommand: flask --app app db upgrade && gunicorn app:app --bind 0.0.0.0:$PORT
+    buildCommand: python -m pip install --no-cache-dir -r requirements.txt && python -c "import psycopg2; print('psycopg2', psycopg2.__version__)"
+    startCommand: python -m flask --app app db upgrade && python -m gunicorn app:app --bind 0.0.0.0:$PORT
     healthCheckPath: /api/health
     envVars:
       - key: APP_ENV

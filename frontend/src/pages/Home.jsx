@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Search, MapPin, Home as HomeIcon, Shield, Users, ArrowRight } from 'lucide-react'
 import PropertyCard from '../components/PropertyCard'
+import LandlordWarningModal from '../components/LandlordWarningModal'
 import api from '../utils/api'
 import { useAuth } from '../context/AuthContext'
 import useSavedProperties from '../hooks/useSavedProperties'
@@ -10,8 +11,10 @@ const LOCATIONS = ['Mukuyu', 'Town', 'Pioneer', 'Catholic Area', 'Hill Top', 'Fr
 
 const Home = () => {
   const { user } = useAuth()
+  const navigate = useNavigate()
   const [featuredProperties, setFeaturedProperties] = useState([])
   const [loading, setLoading] = useState(true)
+  const [showLandlordWarning, setShowLandlordWarning] = useState(false)
   const { savedPropertyIds, saveError } = useSavedProperties()
 
   useEffect(() => {
@@ -154,9 +157,34 @@ const Home = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="rounded-xl border border-white/15 bg-white/10 p-8 backdrop-blur-sm">
+              <h2 className="text-3xl font-bold mb-4">Are You Looking for a House?</h2>
+              <p className="text-gray-200 mb-6">
+                Explore available rentals in Murang'a, find a place that fits your needs, and connect directly with landlords.
+              </p>
+              <ul className="space-y-3 mb-6">
+                <li className="flex items-center">
+                  <Search className="h-5 w-5 mr-2 text-primary-400" />
+                  <span>Search by location, price, and property type</span>
+                </li>
+                <li className="flex items-center">
+                  <HomeIcon className="h-5 w-5 mr-2 text-primary-400" />
+                  <span>Explore apartments, houses, and studios</span>
+                </li>
+                <li className="flex items-center">
+                  <Shield className="h-5 w-5 mr-2 text-primary-400" />
+                  <span>Request viewings and contact landlords</span>
+                </li>
+              </ul>
+              <Link to={user ? '/search' : '/login'} className="btn-primary inline-flex items-center">
+                {user ? 'Find a Home' : 'Login as a Tenant'}
+                <ArrowRight className="h-5 w-5 ml-2" />
+              </Link>
+            </div>
+
+            <div className="rounded-xl border border-white/15 bg-white/10 p-8 backdrop-blur-sm">
               <h2 className="text-3xl font-bold mb-4">Are You a Landlord?</h2>
               <p className="text-gray-200 mb-6">
-                List your vacant properties and reach thousands of potential tenants in Murang'a. 
+                List your vacant properties and reach thousands of potential tenants in Murang'a.
                 Manage inquiries, schedule viewings, and communicate with tenants all in one place.
               </p>
               <ul className="space-y-3 mb-6">
@@ -173,38 +201,15 @@ const Home = () => {
                   <span>Easy property management</span>
                 </li>
               </ul>
-              <Link to="/register" className="btn-primary inline-flex items-center">
+              <button
+                type="button"
+                onClick={() => setShowLandlordWarning(true)}
+                className="btn-primary inline-flex items-center"
+              >
                 Register as Landlord
                 <ArrowRight className="h-5 w-5 ml-2" />
-              </Link>
+              </button>
             </div>
-
-            {user && (
-              <div className="rounded-xl border border-white/15 bg-white/10 p-8 backdrop-blur-sm">
-                <h2 className="text-3xl font-bold mb-4">Looking for a House?</h2>
-                <p className="text-gray-200 mb-6">
-                  Explore available rentals in Murang'a, find a place that fits your needs, and connect directly with landlords.
-                </p>
-                <ul className="space-y-3 mb-6">
-                  <li className="flex items-center">
-                    <Search className="h-5 w-5 mr-2 text-primary-400" />
-                    <span>Search by location, price, and property type</span>
-                  </li>
-                  <li className="flex items-center">
-                    <HomeIcon className="h-5 w-5 mr-2 text-primary-400" />
-                    <span>Explore apartments, houses, and studios</span>
-                  </li>
-                  <li className="flex items-center">
-                    <Shield className="h-5 w-5 mr-2 text-primary-400" />
-                    <span>Request viewings and contact landlords</span>
-                  </li>
-                </ul>
-                <Link to="/search" className="btn-primary inline-flex items-center">
-                  Find a Home
-                  <ArrowRight className="h-5 w-5 ml-2" />
-                </Link>
-              </div>
-            )}
           </div>
         </div>
       </section>
@@ -242,6 +247,12 @@ const Home = () => {
           </div>
         </div>
       </footer>
+      {showLandlordWarning && (
+        <LandlordWarningModal
+          onCancel={() => setShowLandlordWarning(false)}
+          onContinue={() => navigate('/register?user_type=landlord')}
+        />
+      )}
     </div>
   )
 }

@@ -1,19 +1,33 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import LandlordWarningModal from '../components/LandlordWarningModal'
 import { useAuth } from '../context/AuthContext'
 
 const Register = () => {
+  const location = useLocation()
+  const initialUserType = new URLSearchParams(location.search).get('user_type')
   const [formData, setFormData] = useState({
     email: '',
     password: '',
     full_name: '',
     phone_number: '',
-    user_type: 'tenant'
+    user_type: initialUserType === 'landlord' ? 'landlord' : 'tenant'
   })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [showLandlordWarning, setShowLandlordWarning] = useState(false)
   const { register } = useAuth()
   const navigate = useNavigate()
+
+  const handleUserTypeChange = (event) => {
+    const userType = event.target.value
+    if (userType === 'landlord') {
+      setShowLandlordWarning(true)
+      return
+    }
+
+    setFormData((previousFormData) => ({ ...previousFormData, user_type: userType }))
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -63,7 +77,7 @@ const Register = () => {
                 required
                 className="input-field mt-1"
                 value={formData.user_type}
-                onChange={(e) => setFormData({...formData, user_type: e.target.value})}
+                onChange={handleUserTypeChange}
               >
                 <option value="tenant">Tenant</option>
                 <option value="landlord">Landlord</option>
@@ -144,6 +158,15 @@ const Register = () => {
           </div>
         </form>
       </div>
+      {showLandlordWarning && (
+        <LandlordWarningModal
+          onCancel={() => setShowLandlordWarning(false)}
+          onContinue={() => {
+            setFormData((previousFormData) => ({ ...previousFormData, user_type: 'landlord' }))
+            setShowLandlordWarning(false)
+          }}
+        />
+      )}
     </div>
   )
 }

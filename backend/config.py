@@ -5,7 +5,17 @@ load_dotenv()
 
 database_url = os.environ.get('DATABASE_URL') or 'sqlite:///propertyconnect.db'
 if database_url.startswith('postgres://'):
-    database_url = database_url.replace('postgres://', 'postgresql://', 1)
+    database_url = database_url.replace(
+        'postgres://', 'postgresql+psycopg2://', 1
+    )
+elif database_url.startswith('postgresql://'):
+    database_url = database_url.replace(
+        'postgresql://', 'postgresql+psycopg2://', 1
+    )
+elif database_url.startswith('postgresql+psycopg://'):
+    database_url = database_url.replace(
+        'postgresql+psycopg://', 'postgresql+psycopg2://', 1
+    )
 
 
 class Config:

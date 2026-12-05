@@ -126,21 +126,19 @@ cp .env.example .env
 
 Edit `.env` and add your configuration:
 ```
-FLASK_APP=app.py
-FLASK_ENV=development
+APP_ENV=development
 SECRET_KEY=your-secret-key-here
 JWT_SECRET_KEY=your-jwt-secret-key-here
-DATABASE_URL=postgresql://username:password@localhost/propertyconnect
+DATABASE_URL=postgresql://username:password@localhost:5432/propertyconnect
+CORS_ORIGINS=http://localhost:5173
 CLOUDINARY_CLOUD_NAME=your-cloud-name
 CLOUDINARY_API_KEY=your-api-key
 CLOUDINARY_API_SECRET=your-api-secret
 ```
 
-5. Initialize the database:
+5. Apply database migrations:
 ```bash
-flask db init
-flask db migrate -m "Initial migration"
-flask db upgrade
+flask --app app db upgrade
 ```
 
 6. Run the Flask server:
@@ -207,33 +205,39 @@ The frontend will run on `http://localhost:5173`
 
 ## Deployment
 
-### Frontend (Vercel)
+### Recommended: Vercel + Render + PostgreSQL
 
-1. Push your code to GitHub
-2. Import the project in Vercel
-3. Set the root directory to `frontend`
-4. Deploy
+The repository includes Vercel configuration for the React/Vite frontend and a Render Blueprint at `backend/render.yaml` for the Flask API and PostgreSQL database.
 
-### Backend (Render)
+1. Push the project to a private GitHub repository.
+2. In Vercel, import the repository and set **Root Directory** to `frontend`. Use `npm run build` and `dist` if prompted; note the Vercel domain assigned to the project.
+3. In Render, create a Blueprint from the repository using `backend/render.yaml`. It creates a web service and PostgreSQL database. The Blueprint uses `backend` as the service root directory and runs database migrations before starting Gunicorn.
+4. In Render, set `CORS_ORIGINS` to the exact Vercel frontend origin, such as `https://your-project.vercel.app` (no trailing slash). Add any custom frontend domain as another comma-separated origin. Add the three Cloudinary credentials if property image uploads are needed.
+5. In Vercel, set `VITE_API_URL` in the production environment to the backend's full API prefix, for example `https://propertyconnect-backend.onrender.com/api`, then redeploy the frontend.
+6. Check `https://your-backend.onrender.com/api/health`, then test registration, login, property search, uploads, and saved properties. Keep all secrets in the hosting provider's environment settings; never put production values in Git or a `VITE_*` variable.
 
-1. Push your code to GitHub
-2. Create a new web service in Render
-3. Connect your GitHub repository
-4. Set the root directory to `backend`
-5. Add environment variables
-6. Deploy
+The Render Blueprint generates `SECRET_KEY` and `JWT_SECRET_KEY` values and provisions PostgreSQL. Do not use SQLite for production: its local file is not appropriate for persistent data on an ephemeral web-service filesystem. Back up the database before running migrations on any database that already contains data.
+
+### Other hosting options
+
+- **Frontend:** Vercel is the simplest fit for this Vite SPA; Netlify or Cloudflare Pages can also serve the `frontend/dist` build. Configure `VITE_API_URL` on whichever frontend host you choose.
+- **Backend:** Render is the easiest fit for the included Blueprint. Railway, Fly.io, or a managed container host can run the Flask app with Gunicorn; configure the same environment variables and run `flask --app app db upgrade` before starting `gunicorn app:app`.
+- **Database:** Use managed PostgreSQL from Render, Neon, Supabase, or Railway. Keep it private and use the provider's SSL-enabled connection string. Cloudinary remains the image store; uploaded files should not be stored on the backend's local filesystem.
 
 ## Environment Variables
 
 ### Backend (.env)
-- `FLASK_APP` - Flask app entry point
-- `FLASK_ENV` - Environment (development/production)
+- `APP_ENV` - Set to `production` in deployment; production requires explicit secrets
 - `SECRET_KEY` - Flask secret key
 - `JWT_SECRET_KEY` - JWT secret key
 - `DATABASE_URL` - PostgreSQL connection string
+- `CORS_ORIGINS` - Comma-separated frontend origins allowed to call the API
 - `CLOUDINARY_CLOUD_NAME` - Cloudinary cloud name
 - `CLOUDINARY_API_KEY` - Cloudinary API key
 - `CLOUDINARY_API_SECRET` - Cloudinary API secret
+
+### Frontend
+- `VITE_API_URL` - Backend API prefix, including `/api` (for example `https://your-backend.onrender.com/api`). Leave unset for local development, where Vite proxies `/api` to Flask.
 
 ## Future Enhancements
 

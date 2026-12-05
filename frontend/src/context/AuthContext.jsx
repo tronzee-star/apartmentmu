@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect } from 'react'
-import axios from 'axios'
+import api from '../utils/api'
 
 const AuthContext = createContext(null)
 
@@ -10,7 +10,7 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const token = localStorage.getItem('token')
     if (token) {
-      axios.get('/api/auth/me', {
+      api.get('/auth/me', {
         headers: { Authorization: `Bearer ${token}` }
       })
         .then(response => {
@@ -28,14 +28,14 @@ export const AuthProvider = ({ children }) => {
   }, [])
 
   const login = async (email, password) => {
-    const response = await axios.post('/api/auth/login', { email, password })
+    const response = await api.post('/auth/login', { email, password })
     localStorage.setItem('token', response.data.access_token)
     setUser(response.data.user)
     return response.data
   }
 
   const register = async (userData) => {
-    const response = await axios.post('/api/auth/register', userData)
+    const response = await api.post('/auth/register', userData)
     return response.data
   }
 

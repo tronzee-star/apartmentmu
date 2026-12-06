@@ -1,15 +1,59 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { Building2, Search, MessageSquare, Heart, LogOut, User, Menu, X } from 'lucide-react'
+import api from '../utils/api'
+
+const MessagesIcon = ({ unreadCount }) => (
+  <span className="relative inline-flex">
+    <MessageSquare className="h-5 w-5" />
+    {unreadCount > 0 && (
+      <span
+        aria-hidden="true"
+        className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold leading-none text-white ring-2 ring-blue-950"
+      >
+        {unreadCount > 99 ? '99+' : unreadCount}
+      </span>
+    )}
+  </span>
+)
 
 const Navbar = () => {
   const { user, logout } = useAuth()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [unreadCount, setUnreadCount] = useState(0)
   const isTenantOrLandlord = user && ['tenant', 'landlord'].includes(user.user_type)
 
   const closeMobileMenu = () => setMobileMenuOpen(false)
+
+  useEffect(() => {
+    if (!user) {
+      setUnreadCount(0)
+      return undefined
+    }
+
+    let active = true
+    const fetchUnreadCount = async () => {
+      try {
+        const response = await api.get('/messages/unread-count')
+        if (active) setUnreadCount(response.data.unread_count)
+      } catch (error) {
+        if (active) console.error('Error fetching unread message count:', error)
+      }
+    }
+
+    fetchUnreadCount()
+    const intervalId = window.setInterval(fetchUnreadCount, 10000)
+    window.addEventListener('focus', fetchUnreadCount)
+    window.addEventListener('messages:unread-refresh', fetchUnreadCount)
+    return () => {
+      active = false
+      window.clearInterval(intervalId)
+      window.removeEventListener('focus', fetchUnreadCount)
+      window.removeEventListener('messages:unread-refresh', fetchUnreadCount)
+    }
+  }, [user?.id])
 
   return (
     <nav className="sticky top-0 z-50 border-b border-white/10 bg-blue-950/80 shadow-md backdrop-blur-md">
@@ -67,9 +111,13 @@ const Navbar = () => {
                     </Link>
                   </>
                 )}
-                <Link to="/messages" className="text-blue-50 hover:text-sky-300 transition-colors flex items-center">
-                  <MessageSquare className="h-5 w-5 mr-1" />
-                  Messages
+                <Link
+                  to="/messages"
+                  aria-label={`Messages${unreadCount > 0 ? `, ${unreadCount} unread` : ''}`}
+                  className="text-blue-50 hover:text-sky-300 transition-colors flex items-center"
+                >
+                  <MessagesIcon unreadCount={unreadCount} />
+                  <span className="ml-1">Messages</span>
                 </Link>
                 <button 
                   onClick={logout}
@@ -139,8 +187,13 @@ const Navbar = () => {
                     Saved
                   </Link>
                 )}
-                <Link to="/messages" onClick={closeMobileMenu} className="flex items-center gap-3 rounded-md px-4 py-3 text-blue-50 hover:bg-white/10">
-                  <MessageSquare className="h-5 w-5" />
+                <Link
+                  to="/messages"
+                  onClick={closeMobileMenu}
+                  aria-label={`Messages${unreadCount > 0 ? `, ${unreadCount} unread` : ''}`}
+                  className="flex items-center gap-3 rounded-md px-4 py-3 text-blue-50 hover:bg-white/10"
+                >
+                  <MessagesIcon unreadCount={unreadCount} />
                   Messages
                 </Link>
                 <button

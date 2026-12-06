@@ -69,6 +69,9 @@ const Messages = () => {
         if (active) {
           setMessages(response.data.messages)
           setThreadError('')
+          if (showLoading) {
+            window.dispatchEvent(new Event('messages:unread-refresh'))
+          }
         }
       } catch (requestError) {
         if (active) {
@@ -152,9 +155,23 @@ const Messages = () => {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <h1 className="text-3xl font-bold mb-6">Messages</h1>
 
-      <div className="bg-white rounded-lg shadow-md overflow-hidden" style={{ height: 'calc(100vh - 200px)' }}>
+      <div
+        className={`overflow-hidden rounded-lg border border-blue-100 bg-blue-50 shadow-md ${
+          selectedConversation
+            ? 'h-[calc(100vh-200px)]'
+            : conversations.length === 0
+              ? 'min-h-[320px]'
+              : 'max-h-[calc(100vh-200px)]'
+        }`}
+      >
         {!selectedConversation ? (
-          <div className="h-full overflow-y-auto">
+          <div
+            className={`overflow-y-auto bg-gradient-to-b from-blue-50 to-sky-100/70 ${
+              conversations.length === 0
+                ? 'flex min-h-[320px] items-center justify-center'
+                : 'max-h-[calc(100vh-200px)]'
+            }`}
+          >
             {error && (
               <p role="alert" className="m-4 rounded-lg bg-red-50 px-4 py-3 text-red-700">
                 {error}
@@ -175,7 +192,7 @@ const Messages = () => {
                     type="button"
                     key={`${conversation.user.id}-${conversation.property_id ?? 'general'}`}
                     onClick={() => handleSelectConversation(conversation)}
-                    className="w-full p-4 text-left hover:bg-gray-50 transition-colors"
+                    className="w-full p-4 text-left transition-colors hover:bg-white/80"
                   >
                     <div className="flex items-center">
                       <div className="bg-primary-100 rounded-full p-3 mr-4">
@@ -210,23 +227,23 @@ const Messages = () => {
           </div>
         ) : (
           <div className="flex flex-col h-full">
-            <div className="border-b p-4 flex items-center">
+            <div className="flex items-center border-b border-blue-900 bg-blue-950 p-4 text-white">
               <button
                 type="button"
                 onClick={handleBack}
                 aria-label="Back to conversations"
-                className="mr-4 text-gray-600 hover:text-gray-900"
+                className="mr-4 text-blue-100 hover:text-white"
               >
                 <ArrowLeft className="h-6 w-6" />
               </button>
               <div className="flex items-center">
-                <div className="bg-primary-100 rounded-full p-2 mr-3">
-                  <User className="h-5 w-5 text-primary-600" />
+                <div className="mr-3 rounded-full bg-blue-800 p-2">
+                  <User className="h-5 w-5 text-sky-200" />
                 </div>
                 <div>
                   <h3 className="font-semibold">{selectedConversation.user.full_name}</h3>
                   {selectedConversation.property_id && (
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-blue-200">
                       Regarding Property #{selectedConversation.property_id}
                     </p>
                   )}
@@ -234,47 +251,50 @@ const Messages = () => {
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+            <div className="flex-1 space-y-4 overflow-y-auto bg-gradient-to-b from-slate-900 via-blue-950 to-slate-900 p-4">
               {threadError && (
                 <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-red-700">
                   {threadError}
                 </p>
               )}
               {threadLoading ? (
-                <p className="text-center text-gray-500 py-8">Loading messages...</p>
+                <p className="py-8 text-center text-blue-100">Loading messages...</p>
               ) : messages.length === 0 && !threadError ? (
-                <div className="text-center text-gray-500 py-8">
+                <div className="py-8 text-center text-blue-100">
                   No messages yet. Start the conversation!
                 </div>
               ) : (
-                messages.map((message) => (
-                  <div
-                    key={message.id}
-                    className={`flex ${message.sender_id === user.id ? 'justify-end' : 'justify-start'}`}
-                  >
+                messages.map((message) => {
+                  const isOwnMessage = String(message.sender_id) === String(user.id)
+                  return (
                     <div
-                      className={`max-w-xs md:max-w-md lg:max-w-lg px-4 py-2 rounded-lg ${
-                        message.sender_id === user.id
-                          ? 'bg-primary-600 text-white'
-                          : 'bg-gray-200 text-gray-900'
-                      }`}
+                      key={message.id}
+                      className={`flex ${isOwnMessage ? 'justify-end' : 'justify-start'}`}
                     >
-                      <p className="whitespace-pre-wrap break-words">{message.content}</p>
-                      <p className={`text-xs mt-1 ${
-                        message.sender_id === user.id ? 'text-primary-200' : 'text-gray-500'
-                      }`}>
-                        {new Date(message.created_at).toLocaleTimeString([], {
-                          hour: '2-digit',
-                          minute: '2-digit'
-                        })}
-                      </p>
+                      <div
+                        className={`max-w-xs rounded-2xl px-4 py-2 shadow-md md:max-w-md lg:max-w-lg ${
+                          isOwnMessage
+                            ? 'rounded-br-sm bg-emerald-800 text-white'
+                            : 'rounded-bl-sm border border-slate-600 bg-slate-800 text-slate-100'
+                        }`}
+                      >
+                        <p className="whitespace-pre-wrap break-words">{message.content}</p>
+                        <p className={`mt-1 text-right text-xs ${
+                          isOwnMessage ? 'text-emerald-200' : 'text-slate-400'
+                        }`}>
+                          {new Date(message.created_at).toLocaleTimeString([], {
+                            hour: '2-digit',
+                            minute: '2-digit'
+                          })}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                ))
+                  )
+                })
               )}
             </div>
 
-            <form onSubmit={handleSendMessage} className="border-t p-4">
+            <form onSubmit={handleSendMessage} className="border-t border-blue-900 bg-blue-950 p-4">
               <div className="flex space-x-4">
                 <input
                   type="text"

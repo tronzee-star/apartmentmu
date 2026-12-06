@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Eye, EyeOff } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
@@ -12,6 +12,7 @@ const Login = () => {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const { login } = useAuth()
+  const location = useLocation()
   const navigate = useNavigate()
 
   const handleSubmit = async (e) => {
@@ -20,8 +21,16 @@ const Login = () => {
     setLoading(true)
 
     try {
-      await login(formData.email, formData.password)
-      navigate('/')
+      const loginResult = await login(formData.email, formData.password)
+      const redirectTo = location.state?.redirectTo
+      if (!redirectTo?.userType || redirectTo.userType === loginResult.user.user_type) {
+        navigate(redirectTo?.pathname || '/', {
+          replace: true,
+          state: redirectTo?.state
+        })
+      } else {
+        navigate('/', { replace: true })
+      }
     } catch (err) {
       setError(err.response?.data?.error || 'Login failed. Please try again.')
     } finally {

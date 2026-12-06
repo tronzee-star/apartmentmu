@@ -90,10 +90,32 @@ const PropertyDetails = () => {
 
   const handleMessageLandlord = () => {
     if (!user) {
-      navigate('/login')
+      const conversation = {
+        user: { id: property.landlord_id, full_name: property.landlord_name || 'Landlord' },
+        property_id: property.id
+      }
+      navigate('/login', {
+        state: {
+          redirectTo: {
+            pathname: '/messages',
+            state: { conversation },
+            userType: 'tenant'
+          }
+        }
+      })
       return
     }
-    navigate('/messages')
+
+    if (user.user_type !== 'tenant') return
+
+    navigate('/messages', {
+      state: {
+        conversation: {
+          user: { id: property.landlord_id, full_name: property.landlord_name || 'Landlord' },
+          property_id: property.id
+        }
+      }
+    })
   }
 
   const nextImage = () => {
@@ -244,13 +266,15 @@ const PropertyDetails = () => {
                 Request Viewing
               </button>
               
-              <button
-                onClick={handleMessageLandlord}
-                className="w-full btn-secondary flex items-center justify-center"
-              >
-                <MessageSquare className="h-5 w-5 mr-2" />
-                Message Landlord
-              </button>
+              {(!user || (user.user_type === 'tenant' && user.id !== property.landlord_id)) && (
+                <button
+                  onClick={handleMessageLandlord}
+                  className="w-full btn-secondary flex items-center justify-center"
+                >
+                  <MessageSquare className="h-5 w-5 mr-2" />
+                  Message Landlord
+                </button>
+              )}
             </div>
 
             {!property.is_vacant && (

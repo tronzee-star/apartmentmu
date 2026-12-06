@@ -299,7 +299,7 @@ const LandlordDashboard = () => {
                             Property #{request.property_id}
                           </Link>
                           <div className="text-gray-600 text-sm mt-1">
-                            Requested by Tenant #{request.tenant_id}
+                            Requested by {request.tenant_name || `Tenant #${request.tenant_id}`}
                           </div>
                         </div>
                         <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(request.status)}`}>
@@ -326,6 +326,20 @@ const LandlordDashboard = () => {
                           <p className="mt-1 text-gray-800">{request.message}</p>
                         </div>
                       )}
+
+                      <Link
+                        to="/messages"
+                        state={{
+                          conversation: {
+                            user: { id: request.tenant_id, full_name: request.tenant_name || 'Tenant' },
+                            property_id: request.property_id
+                          }
+                        }}
+                        className="btn-secondary inline-flex items-center text-sm mb-3"
+                      >
+                        <MessageSquare className="h-4 w-4 mr-2" />
+                        Message Tenant
+                      </Link>
                       
                       {request.status === 'pending' && (
                         <div className="flex space-x-3">

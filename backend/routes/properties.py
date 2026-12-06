@@ -71,7 +71,9 @@ def get_property(property_id):
     if not property.is_active:
         return jsonify({'error': 'Property is not available'}), 404
     
-    return jsonify({'property': property.to_dict()}), 200
+    property_data = property.to_dict()
+    property_data['landlord_name'] = property.landlord.full_name
+    return jsonify({'property': property_data}), 200
 
 @property_bp.route('', methods=['POST'])
 @jwt_required()

@@ -107,9 +107,14 @@ def get_landlord_viewing_requests():
         return jsonify({'error': 'Only landlords can view their viewing requests'}), 403
     
     viewing_requests = ViewingRequest.query.filter_by(landlord_id=user_id).order_by(ViewingRequest.created_at.desc()).all()
+    request_data = []
+    for viewing_request in viewing_requests:
+        serialized_request = viewing_request.to_dict()
+        serialized_request['tenant_name'] = viewing_request.tenant.full_name
+        request_data.append(serialized_request)
     
     return jsonify({
-        'viewing_requests': [vr.to_dict() for vr in viewing_requests],
+        'viewing_requests': request_data,
         'count': len(viewing_requests)
     }), 200
 

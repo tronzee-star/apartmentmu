@@ -1,5 +1,5 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
-import { AuthProvider } from './context/AuthContext'
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
+import { AuthProvider, useAuth } from './context/AuthContext'
 import Navbar from './components/Navbar'
 import Home from './pages/Home'
 import Login from './pages/Login'
@@ -13,6 +13,20 @@ import Messages from './pages/Messages'
 import SavedProperties from './pages/SavedProperties'
 import ProtectedRoute from './components/ProtectedRoute'
 
+const HomeRoute = () => {
+  const { user, loading } = useAuth()
+
+  if (loading) {
+    return <div className="flex justify-center items-center h-screen">Loading...</div>
+  }
+
+  if (user && ['tenant', 'landlord'].includes(user.user_type)) {
+    return <Navigate to={`/${user.user_type}/dashboard`} replace />
+  }
+
+  return <Home />
+}
+
 function App() {
   return (
     <AuthProvider>
@@ -20,7 +34,7 @@ function App() {
         <div className="min-h-screen">
           <Navbar />
           <Routes>
-            <Route path="/" element={<Home />} />
+            <Route path="/" element={<HomeRoute />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/search" element={<SearchResults />} />

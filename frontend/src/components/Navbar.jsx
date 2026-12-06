@@ -7,6 +7,7 @@ import { Building2, Search, MessageSquare, Heart, LogOut, User, Menu, X } from '
 const Navbar = () => {
   const { user, logout } = useAuth()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const isTenantOrLandlord = user && ['tenant', 'landlord'].includes(user.user_type)
 
   const closeMobileMenu = () => setMobileMenuOpen(false)
 
@@ -25,7 +26,11 @@ const Navbar = () => {
             >
               {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
             </button>
-            <Link to="/" onClick={closeMobileMenu} className="flex items-center space-x-2">
+            <Link
+              to={isTenantOrLandlord ? `/${user.user_type}/dashboard` : '/'}
+              onClick={closeMobileMenu}
+              className="flex items-center space-x-2"
+            >
               <Building2 className="h-8 w-8 text-sky-300" />
               <span className="text-xl font-bold text-white">PropertyConnect</span>
             </Link>
@@ -41,9 +46,11 @@ const Navbar = () => {
                 Dashboard
               </Link>
             )}
-            <Link to="/" className="text-blue-50 hover:text-sky-300 transition-colors">
-              Home
-            </Link>
+            {!isTenantOrLandlord && (
+              <Link to="/" className="text-blue-50 hover:text-sky-300 transition-colors">
+                Home
+              </Link>
+            )}
             {user && (
               <Link to="/search" className="text-blue-50 hover:text-sky-300 transition-colors">
                 Search
@@ -113,9 +120,11 @@ const Navbar = () => {
                 Dashboard
               </Link>
             )}
-            <Link to="/" onClick={closeMobileMenu} className="rounded-md px-4 py-3 text-blue-50 hover:bg-white/10">
-              Home
-            </Link>
+            {!isTenantOrLandlord && (
+              <Link to="/" onClick={closeMobileMenu} className="rounded-md px-4 py-3 text-blue-50 hover:bg-white/10">
+                Home
+              </Link>
+            )}
             {user && (
               <Link to="/search" onClick={closeMobileMenu} className="flex items-center gap-3 rounded-md px-4 py-3 text-blue-50 hover:bg-white/10">
                 <Search className="h-5 w-5" />

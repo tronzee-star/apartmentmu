@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Eye, EyeOff } from 'lucide-react'
 import LandlordWarningModal from '../components/LandlordWarningModal'
 import { useAuth } from '../context/AuthContext'
 
@@ -13,6 +14,9 @@ const Register = () => {
     phone_number: '',
     user_type: initialUserType === 'landlord' ? 'landlord' : 'tenant'
   })
+  const [passwordConfirmation, setPasswordConfirmation] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [showPasswordConfirmation, setShowPasswordConfirmation] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [showLandlordWarning, setShowLandlordWarning] = useState(false)
@@ -32,6 +36,22 @@ const Register = () => {
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
+
+    const meetsPasswordRequirements =
+      formData.password.length >= 8 &&
+      /\d/.test(formData.password) &&
+      /[^A-Za-z0-9\s]/.test(formData.password)
+
+    if (!meetsPasswordRequirements) {
+      setError('Password must be at least 8 characters and include a number and a special character.')
+      return
+    }
+
+    if (formData.password !== passwordConfirmation) {
+      setError('Passwords do not match.')
+      return
+    }
+
     setLoading(true)
 
     try {
@@ -135,15 +155,65 @@ const Register = () => {
               <label htmlFor="password" className="block text-sm font-medium text-gray-700">
                 Password
               </label>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                required
-                className="input-field mt-1"
-                value={formData.password}
-                onChange={(e) => setFormData({...formData, password: e.target.value})}
-              />
+              <div className="relative mt-1">
+                <input
+                  id="password"
+                  name="password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  required
+                  className="input-field pr-12"
+                  value={formData.password}
+                  onChange={(e) => setFormData((previousFormData) => ({ ...previousFormData, password: e.target.value }))}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPassword}
+                  className="absolute inset-y-0 right-0 flex items-center px-3 text-gray-500 hover:text-gray-700"
+                >
+                  {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                </button>
+              </div>
+              <ul className="mt-2 space-y-1 text-xs">
+                <li className={formData.password.length >= 8 ? 'text-green-700' : 'text-gray-500'}>
+                  At least 8 characters
+                </li>
+                <li className={/\d/.test(formData.password) ? 'text-green-700' : 'text-gray-500'}>
+                  At least one number
+                </li>
+                <li className={/[^A-Za-z0-9\s]/.test(formData.password) ? 'text-green-700' : 'text-gray-500'}>
+                  At least one special character
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <label htmlFor="password_confirmation" className="block text-sm font-medium text-gray-700">
+                Confirm password
+              </label>
+              <div className="relative mt-1">
+                <input
+                  id="password_confirmation"
+                  name="password_confirmation"
+                  type={showPasswordConfirmation ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  required
+                  className="input-field pr-12"
+                  value={passwordConfirmation}
+                  onChange={(e) => setPasswordConfirmation(e.target.value)}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPasswordConfirmation((visible) => !visible)}
+                  aria-label={showPasswordConfirmation ? 'Hide confirmation password' : 'Show confirmation password'}
+                  aria-pressed={showPasswordConfirmation}
+                  className="absolute inset-y-0 right-0 flex items-center px-3 text-gray-500 hover:text-gray-700"
+                >
+                  {showPasswordConfirmation ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                </button>
+              </div>
             </div>
           </div>
 

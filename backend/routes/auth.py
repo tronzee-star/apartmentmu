@@ -5,6 +5,16 @@ from models import User
 
 auth_bp = Blueprint('auth', __name__)
 
+
+def _password_meets_requirements(password):
+    return (
+        isinstance(password, str)
+        and len(password) >= 8
+        and any('0' <= character <= '9' for character in password)
+        and any(not character.isalnum() and not character.isspace() for character in password)
+    )
+
+
 @auth_bp.route('/register', methods=['POST'])
 def register():
     data = request.get_json()
@@ -14,6 +24,11 @@ def register():
     for field in required_fields:
         if field not in data:
             return jsonify({'error': f'{field} is required'}), 400
+
+    if not _password_meets_requirements(data['password']):
+        return jsonify({
+            'error': 'Password must be at least 8 characters and include a number and a special character.'
+        }), 400
     
     # Validate user_type
     if data['user_type'] not in ['tenant', 'landlord']:

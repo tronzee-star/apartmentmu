@@ -1,8 +1,17 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import api from '../utils/api'
 import { Send, ArrowLeft, User } from 'lucide-react'
+
+const getInitials = (name = '') =>
+  name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join('')
+    .toUpperCase() || 'U'
 
 const Messages = () => {
   const { user } = useAuth()
@@ -17,6 +26,15 @@ const Messages = () => {
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
   const [threadError, setThreadError] = useState('')
+  const messageListRef = useRef(null)
+  const shouldAutoScrollRef = useRef(true)
+
+  useEffect(() => {
+    const messageList = messageListRef.current
+    if (messageList && shouldAutoScrollRef.current) {
+      messageList.scrollTop = messageList.scrollHeight
+    }
+  }, [messages])
 
   const fetchConversations = async () => {
     try {
@@ -47,6 +65,7 @@ const Messages = () => {
     const initialConversation = location.state?.conversation
     if (!initialConversation) return
 
+    shouldAutoScrollRef.current = true
     setSelectedConversation(initialConversation)
     navigate('/messages', { replace: true, state: null })
   }, [location.state, navigate])
@@ -91,9 +110,18 @@ const Messages = () => {
   }, [selectedConversation?.user.id, selectedConversation?.property_id])
 
   const handleSelectConversation = (conversation) => {
+    shouldAutoScrollRef.current = true
     setSelectedConversation(conversation)
     setMessages([])
     setThreadError('')
+  }
+
+  const handleMessageListScroll = () => {
+    const messageList = messageListRef.current
+    if (!messageList) return
+
+    shouldAutoScrollRef.current =
+      messageList.scrollHeight - messageList.scrollTop - messageList.clientHeight < 120
   }
 
   const handleSendMessage = async (event) => {
@@ -103,6 +131,7 @@ const Messages = () => {
 
     setSending(true)
     setThreadError('')
+    shouldAutoScrollRef.current = true
     try {
       await api.post('/messages', {
         receiver_id: selectedConversation.user.id,
@@ -186,30 +215,30 @@ const Messages = () => {
                 </div>
               </div>
             ) : (
-              <div className="divide-y">
+              <div className="space-y-3 p-3 sm:p-4">
                 {conversations.map((conversation) => (
                   <button
                     type="button"
                     key={`${conversation.user.id}-${conversation.property_id ?? 'general'}`}
                     onClick={() => handleSelectConversation(conversation)}
-                    className="w-full p-4 text-left transition-colors hover:bg-white/80"
+                    className="w-full rounded-2xl border border-white/80 bg-white/80 p-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-blue-200 hover:bg-white hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                   >
-                    <div className="flex items-center">
-                      <div className="bg-primary-100 rounded-full p-3 mr-4">
-                        <User className="h-6 w-6 text-primary-600" />
+                    <div className="flex items-center gap-4">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-700 to-sky-500 text-sm font-bold text-white shadow-sm">
+                        {getInitials(conversation.user.full_name)}
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex justify-between items-center gap-3">
-                          <h3 className="font-semibold truncate">{conversation.user.full_name}</h3>
-                          <span className="text-sm text-gray-500 shrink-0">
+                          <h3 className="truncate font-semibold text-slate-900">{conversation.user.full_name}</h3>
+                          <span className="shrink-0 text-xs font-medium text-slate-500">
                             {new Date(conversation.last_message_time).toLocaleDateString()}
                           </span>
                         </div>
-                        <p className="text-gray-600 text-sm truncate mt-1">
+                        <p className="mt-1 truncate text-sm text-slate-600">
                           {conversation.last_message}
                         </p>
                         {conversation.property_id && (
-                          <p className="text-xs text-gray-500 mt-1">
+                          <p className="mt-1 text-xs text-blue-700">
                             Regarding Property #{conversation.property_id}
                           </p>
                         )}
@@ -237,8 +266,8 @@ const Messages = () => {
                 <ArrowLeft className="h-6 w-6" />
               </button>
               <div className="flex items-center">
-                <div className="mr-3 rounded-full bg-blue-800 p-2">
-                  <User className="h-5 w-5 text-sky-200" />
+                <div className="mr-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 text-sm font-bold text-white shadow-sm">
+                  {getInitials(selectedConversation.user.full_name)}
                 </div>
                 <div>
                   <h3 className="font-semibold">{selectedConversation.user.full_name}</h3>
@@ -251,7 +280,11 @@ const Messages = () => {
               </div>
             </div>
 
-            <div className="flex-1 space-y-4 overflow-y-auto bg-gradient-to-b from-slate-900 via-blue-950 to-slate-900 p-4">
+            <div
+              ref={messageListRef}
+              onScroll={handleMessageListScroll}
+              className="flex-1 space-y-4 overflow-y-auto bg-gradient-to-b from-slate-900 via-blue-950 to-slate-900 p-4"
+            >
               {threadError && (
                 <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-red-700">
                   {threadError}
@@ -267,10 +300,12 @@ const Messages = () => {
                 messages.map((message) => {
                   const isOwnMessage = String(message.sender_id) === String(user.id)
                   return (
-                    <div
-                      key={message.id}
-                      className={`flex ${isOwnMessage ? 'justify-end' : 'justify-start'}`}
-                    >
+                    <div key={message.id} className={`flex items-end gap-2 ${isOwnMessage ? 'justify-end' : 'justify-start'}`}>
+                      {!isOwnMessage && (
+                        <div className="mb-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blue-700 text-[10px] font-bold text-white">
+                          {getInitials(selectedConversation.user.full_name)}
+                        </div>
+                      )}
                       <div
                         className={`max-w-xs rounded-2xl px-4 py-2 shadow-md md:max-w-md lg:max-w-lg ${
                           isOwnMessage

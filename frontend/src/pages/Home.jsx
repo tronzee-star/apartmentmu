@@ -39,14 +39,10 @@ const Home = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10">
             <h1 className="text-4xl md:text-5xl font-bold mb-4">
-              Find Your Perfect Rental in Murang'a
+              Find Your Next Place in Murang'a
             </h1>
-            <p className="text-xl text-primary-100">
-              Browse vacant apartments and houses without leaving your home
-            </p>
             <p className="max-w-3xl mx-auto mt-5 text-lg leading-relaxed text-gray-200">
-              Explore rentals across Murang'a County, compare prices and amenities, and find a place
-              that fits your needs. Save properties you like or contact landlords to arrange a viewing.
+              Skip the exhausting house-hunting walk. Browse verified hostels, bedsitters, and apartments near campus with transparent monthly rent and direct landlord contacts.
             </p>
           </div>
         </div>
